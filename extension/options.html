@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AK DataHub — Settings</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/options.css">
+</head>
+<body class="options">
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-logo" src="icons/icon48.png" alt="" width="34" height="34">
+      <div>
+        <div class="brand-name">AK DataHub</div>
+        <div class="brand-tag">Extension settings</div>
+      </div>
+    </div>
+    <span id="conn-pill" class="pill pill-muted" role="status" aria-live="polite">–</span>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="srv-title">
+      <h1 id="srv-title" class="card-title">Server</h1>
+      <p class="muted small">The AK DataHub website this extension connects to. Use <code>https://</code>; <code>http://</code> is allowed only for <code>localhost</code> / <code>127.0.0.1</code> during development. A custom server asks for access to that site only.</p>
+      <form id="settings-form" novalidate>
+        <label class="field">
+          <span class="label">Server URL</span>
+          <input id="server-url" type="url" inputmode="url" placeholder="https://datahub.akdwk.in" spellcheck="false" autocomplete="off" aria-describedby="err-server-url srv-help">
+          <span id="err-server-url" class="field-error" aria-live="polite"></span>
+          <span id="srv-help" class="muted small">Changing the server signs you out of the current one.</span>
+        </label>
+        <label class="field">
+          <span class="label">Device name</span>
+          <input id="device-name" type="text" maxlength="100" placeholder="e.g. Chrome on Office-PC" aria-describedby="dev-help">
+          <span id="dev-help" class="muted small">Shown to administrators in the website's device list. Applied at your next sign-in.</span>
+        </label>
+        <div class="row">
+          <button id="save-btn" class="btn btn-primary" type="submit">Save settings</button>
+          <button id="reset-btn" class="btn btn-ghost" type="button">Use default server</button>
+          <span id="save-status" class="muted small" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="ver-title">
+      <h2 id="ver-title" class="card-title">Version</h2>
+      <dl class="kv">
+        <div><dt>Installed</dt><dd id="v-installed">–</dd></div>
+        <div><dt>Latest</dt><dd id="v-latest">–</dd></div>
+        <div><dt>Minimum supported</dt><dd id="v-min">–</dd></div>
+        <div><dt>Installation ID</dt><dd id="v-install-id" class="mono">–</dd></div>
+      </dl>
+      <p id="v-notes" class="muted small hidden"></p>
+      <a id="v-download" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">Open extension download page ↗</a>
+    </section>
+
+    <section class="card" aria-labelledby="priv-title">
+      <h2 id="priv-title" class="card-title">Privacy &amp; local data</h2>
+      <p class="muted small">The extension reads only the address (URL) of the Google Maps tab you open it on, after you click the toolbar icon. It never reads page content and never sends business records — only your search keyword, location, category and the Maps URL. The access token is kept in memory; the refresh token, installation ID, server URL and device name are stored in this browser. Your password is never stored.</p>
+      <div class="row">
+        <button id="clear-btn" class="btn btn-danger" type="button">Clear local data</button>
+        <span id="clear-status" class="muted small" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <script type="module" src="src/options.js"></script>
+</body>
+</html>

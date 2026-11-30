@@ -1,0 +1,66 @@
+name: Chrome Extension
+on:
+  push:
+    paths: ['extension/**', 'web/**', 'ci/extension-e2e.sh', 'ci/akdh-cli.php', '.github/workflows/extension.yml']
+  pull_request:
+    paths: ['extension/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit-build:
+    name: Unit tests, policy, reproducible build, mock E2E
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: extension } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Unit tests (maps parser, API client, policy, build)
+        run: node --test "tests/unit/*.test.mjs"
+      - name: Build release package
+        run: node build/build.mjs
+      - name: Package published on the website matches a fresh build (reproducible)
+        run: |
+          v=$(node -p "require('./manifest.json').version")
+          built=$(sha256sum dist/akdatahub-chrome-extension-$v.zip | cut -d' ' -f1)
+          shipped=$(sha256sum ../web/public/downloads/akdatahub-chrome-extension-$v.zip | cut -d' ' -f1)
+          echo "built=$built shipped=$shipped"; test "$built" = "$shipped"
+      - name: Playwright Chromium
+        run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Mock-backend E2E (real Chromium, test build)
+        run: node tests/e2e/run-mock.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chrome-extension-package
+          path: |
+            extension/dist/*.zip
+            extension/dist/*.sha256
+            extension/dist/e2e-evidence-mock/
+
+  real-backend:
+    name: Real backend E2E (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: 'pdo_mysql, mbstring, sodium, curl, zip, fileinfo, intl, openssl' }
+      - uses: shogo82148/actions-setup-mysql@v1
+        with: { mysql-version: '8.0', root-password: root }
+      - name: Playwright Chromium
+        working-directory: extension
+        run: npm i --no-save playwright@1.63.0 && npx playwright install chromium
+      - name: Website + worker + extension journey + database assertions
+        env: { DB_PASS: root, EVIDENCE: '${{ github.workspace }}/evidence-extension' }
+        run: bash ci/extension-e2e.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'extension-e2e-${{ matrix.os }}', path: evidence-extension/ }

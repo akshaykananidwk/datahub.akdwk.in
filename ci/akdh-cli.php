@@ -52,6 +52,14 @@ $out = match ($cmd) {
     })(),
     'table-exists' => ['exists' => (bool)DB::scalar('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [$a[0]])],
     'backups' => DB::all('SELECT uuid, type, reason, status, encrypted, size_bytes, files_path, db_path, created_at FROM backups ORDER BY id'),
+    'extension-job' => (function () use ($a) {
+        $j = DB::one('SELECT j.id, j.uuid, j.status, j.source_type, j.provider, j.total_records, j.processed_records, j.failed_records, x.search_query, x.context_host, d.name device_name, d.extension_version FROM extraction_jobs j JOIN chrome_extension_jobs x ON x.job_id = j.id JOIN chrome_extension_devices d ON d.id = x.device_id WHERE j.uuid = ?', [$a[0] ?? '']);
+        if (!$j) { return ['missing' => true]; }
+        $j['data_type'] = $j['provider'] === 'mock' ? 'DEMO' : 'LIVE';
+        $j['records'] = (int)DB::scalar('SELECT COUNT(*) FROM business_records WHERE job_id = ?', [$j['id']]);
+        $j['records_by_source'] = DB::all('SELECT source_type, data_type, COUNT(*) c FROM business_records WHERE job_id = ? GROUP BY source_type, data_type', [$j['id']]);
+        return $j;
+    })(),
     'integrity' => (function () {
         $out = ['tables' => [], 'orphans' => [], 'ok' => true];
         foreach (DB::column('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"') as $t) {

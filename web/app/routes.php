@@ -21,6 +21,7 @@ return static function (Router $r): void {
     // ---------------- public ----------------
     $r->get('/', [PublicController::class, 'landing']);
     $r->get('/health', [PublicController::class, 'health']);
+    $r->get('/privacy', [PublicController::class, 'privacy']);
     $r->get('/login', [AuthController::class, 'showLogin'], ['guest']);
     $r->post('/login', [AuthController::class, 'login'], ['guest', 'csrf', 'throttle:login,30,300']);
     $r->post('/logout', [AuthController::class, 'logout'], ['auth', 'csrf']);

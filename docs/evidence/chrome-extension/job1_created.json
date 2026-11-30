@@ -1,0 +1,17 @@
+{
+    "id": 8,
+    "uuid": "a021040a-528f-4fa5-bbe8-0139b781b521",
+    "status": "queued",
+    "source_type": "CHROME_EXTENSION",
+    "provider": "mock",
+    "total_records": 7,
+    "processed_records": 0,
+    "failed_records": 0,
+    "search_query": "hotels in dwarka",
+    "context_host": "www.google.com",
+    "device_name": "E2E Chromium",
+    "extension_version": "1.0.0",
+    "data_type": "DEMO",
+    "records": 0,
+    "records_by_source": []
+}

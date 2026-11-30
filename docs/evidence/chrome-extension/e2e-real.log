@@ -1,0 +1,19 @@
+extension fmeknlnikiphadldghlofibcilhplgpg → http://127.0.0.1:8097
+  ✓ server set to http://127.0.0.1:8097
+  ✓ stub Maps tab 1596506695
+  ✓ logged in, connected
+  ✓ detected keyword="hotels" location="dwarka" coords=22.24420, 68.96850 · zoom 13
+  ✓ category Hotels
+  ✓ job 1 ce598255-e894-4dda-8b10-7ef85f597240 created (DEMO)
+    (cli evidence job1_created.json)
+  ✓ job 1 reached 100% (completed)
+    (cli evidence job1_completed.json)
+  ✓ job 2 3ba07a57-8b56-460c-b4b9-3e1b712e500e created
+  ✓ job 2 paused at 0%
+    (cli evidence job2_paused.json)
+  ✓ job 2 resumed (queued)
+  ✓ job 2 stopped at 4%
+    (cli evidence job2_cancelled.json)
+  ✓ logged out
+
+real-backend E2E passed in 10.7s — evidence in /tmp/claude-0/akdh/ext-ci-local

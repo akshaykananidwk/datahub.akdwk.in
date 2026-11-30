@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AK DataHub</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/popup.css">
+</head>
+<body class="popup">
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-logo" src="icons/icon48.png" alt="" width="34" height="34">
+      <div>
+        <div class="brand-name">AK DataHub</div>
+        <div class="brand-tag">Extract. Organize. Analyze.</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="conn-pill" class="pill pill-muted" role="status" aria-live="polite" title="Connection status">Checking…</span>
+      <button id="open-options" class="icon-btn" type="button" aria-label="Open settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="version-bar" class="version-bar">
+    <span>Version <strong id="ver-installed">–</strong></span>
+    <span id="ver-state" class="badge badge-ok">Up to date</span>
+    <a id="ver-download" class="link hidden" href="#" target="_blank" rel="noopener">Download update</a>
+  </div>
+  <details id="ver-notes-wrap" class="release-notes hidden">
+    <summary>Release notes <span id="ver-latest"></span></summary>
+    <p id="ver-notes"></p>
+  </details>
+
+  <main id="main" aria-busy="true">
+    <div id="banner" class="banner hidden" role="alert">
+      <div id="banner-text"></div>
+      <div class="banner-actions">
+        <button id="banner-retry" class="btn btn-sm btn-light hidden" type="button">Retry now</button>
+        <a id="banner-link" class="btn btn-sm btn-light hidden" href="#" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+
+    <div id="loading" class="card loading-card" aria-label="Loading">
+      <div class="skeleton w60"></div><div class="skeleton w90"></div><div class="skeleton w40"></div>
+    </div>
+
+    <!-- Signed out -->
+    <section id="login-card" class="card hidden" aria-labelledby="login-title">
+      <h2 id="login-title" class="card-title">Sign in to AK DataHub</h2>
+      <p class="muted small">Use your website account. Your password is sent once and never stored.</p>
+      <form id="login-form" novalidate>
+        <label class="field">
+          <span class="label">Email</span>
+          <input id="login-email" name="email" type="email" autocomplete="username" required aria-describedby="err-email">
+          <span id="err-email" class="field-error" aria-live="polite"></span>
+        </label>
+        <label class="field">
+          <span class="label">Password</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="err-password">
+          <span id="err-password" class="field-error" aria-live="polite"></span>
+        </label>
+        <button id="login-submit" class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="muted small server-line">Server: <span id="login-server">–</span> · <a id="change-server" class="link" href="#">Change</a></p>
+    </section>
+
+    <!-- Signed in -->
+    <section id="user-card" class="card user-card hidden" aria-label="Signed-in account">
+      <div class="avatar" id="user-avatar" aria-hidden="true">?</div>
+      <div class="user-meta">
+        <div id="user-name" class="strong">–</div>
+        <div id="user-email" class="muted small">–</div>
+      </div>
+      <button id="logout-btn" class="btn btn-sm btn-ghost" type="button">Log out</button>
+    </section>
+
+    <section id="job-card" class="card hidden" aria-labelledby="job-name">
+      <div class="card-head">
+        <h2 id="job-name" class="card-title">Active job</h2>
+        <span id="data-type-badge" class="badge" title="Data type reported by the server">–</span>
+      </div>
+      <div class="job-sub">
+        <span id="job-status" class="pill pill-muted" role="status" aria-live="polite">–</span>
+        <span id="job-meta" class="muted small"></span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Job progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="job-progressbar">
+        <div id="job-progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="progress-row">
+        <span id="job-progress-text" class="strong">0%</span>
+        <span class="muted small">Last sync <span id="job-sync">never</span></span>
+      </div>
+      <div class="stats">
+        <div><span id="stat-processed" class="stat">0</span><span class="stat-label">Processed</span></div>
+        <div><span id="stat-failed" class="stat">0</span><span class="stat-label">Errors</span></div>
+        <div><span id="stat-duplicates" class="stat">0</span><span class="stat-label">Duplicates</span></div>
+      </div>
+      <p id="job-demo-note" class="note note-demo small hidden">This job contains simulated <strong>DEMO</strong> data, not real Google data.</p>
+      <div class="job-actions">
+        <button id="btn-pause" class="btn btn-sm btn-outline" type="button">Pause</button>
+        <button id="btn-resume" class="btn btn-sm btn-outline" type="button">Resume</button>
+        <button id="btn-stop" class="btn btn-sm btn-danger" type="button">Stop</button>
+        <a id="job-link" class="btn btn-sm btn-ghost" href="#" target="_blank" rel="noopener">Open job ↗</a>
+      </div>
+    </section>
+
+    <section id="extract-card" class="card hidden" aria-labelledby="page-title">
+      <div class="card-head">
+        <h2 id="page-title" class="card-title">Current page</h2>
+        <span id="page-kind" class="badge badge-muted">–</span>
+      </div>
+      <div class="page-host"><span class="muted small">Site</span> <span id="page-host" class="strong">–</span></div>
+      <div id="ctx-empty" class="empty hidden">
+        <div class="empty-icon" aria-hidden="true">⌖</div>
+        <p>Open a Google Maps search such as <em>“hotels in Dwarka”</em>, then click the AK DataHub icon. You can also type a keyword below.</p>
+      </div>
+      <dl id="ctx-details" class="ctx hidden">
+        <div><dt>Search</dt><dd id="ctx-query">–</dd></div>
+        <div><dt>Coordinates</dt><dd id="ctx-coords">–</dd></div>
+      </dl>
+
+      <form id="job-form" novalidate>
+        <div class="grid-2">
+          <label class="field">
+            <span class="label">Keyword</span>
+            <input id="keyword" name="keyword" type="text" maxlength="120" placeholder="e.g. hotels" required aria-describedby="err-keyword">
+            <span id="err-keyword" class="field-error" aria-live="polite"></span>
+          </label>
+          <label class="field">
+            <span class="label">Location</span>
+            <input id="location" name="location" type="text" maxlength="160" placeholder="e.g. Dwarka" aria-describedby="err-location">
+            <span id="err-location" class="field-error" aria-live="polite"></span>
+          </label>
+        </div>
+        <label class="field">
+          <span class="label">Category</span>
+          <select id="category" name="category" aria-describedby="err-category">
+            <option value="">Any category</option>
+          </select>
+          <span id="err-category" class="field-error" aria-live="polite"></span>
+        </label>
+        <fieldset class="field">
+          <legend class="label">Extraction mode</legend>
+          <div class="segmented" role="radiogroup">
+            <label><input id="mode-demo" type="radio" name="mode" value="demo" checked> <span>Testing Mode <b class="tag-demo">DEMO</b></span></label>
+            <label id="mode-live-wrap" class="disabled" title="Live Mode is not enabled on this server"><input id="mode-live" type="radio" name="mode" value="live" disabled> <span>Live <b class="tag-live">LIVE</b></span></label>
+          </div>
+          <span id="err-mode" class="field-error" aria-live="polite"></span>
+        </fieldset>
+        <p id="mode-note" class="note note-demo">Testing Mode creates <strong>simulated DEMO records</strong> from the server's Mock Data Engine. They are not real Google data.</p>
+        <label class="field">
+          <span class="label">Record limit</span>
+          <input id="limit" name="limit" type="number" min="1" max="1000" step="1" value="50" inputmode="numeric" aria-describedby="err-limit">
+          <span id="err-limit" class="field-error" aria-live="polite"></span>
+        </label>
+        <button id="start-btn" class="btn btn-primary btn-block" type="submit">Start Extraction</button>
+      </form>
+    </section>
+
+    <section id="recent-card" class="card hidden" aria-labelledby="recent-title">
+      <div class="card-head">
+        <h2 id="recent-title" class="card-title">Recent jobs</h2>
+        <button id="recent-refresh" class="btn btn-sm btn-ghost" type="button" aria-label="Refresh recent jobs">Refresh</button>
+      </div>
+      <ul id="recent-list" class="job-list"></ul>
+      <p id="recent-empty" class="empty small hidden">No jobs from this browser yet.</p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <a id="link-dashboard" class="link" href="#" target="_blank" rel="noopener">Dashboard</a>
+    <a id="link-data" class="link" href="#" target="_blank" rel="noopener">Data Management</a>
+    <a id="link-download" class="link" href="#" target="_blank" rel="noopener">Extension page</a>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <script type="module" src="src/popup.js"></script>
+</body>
+</html>

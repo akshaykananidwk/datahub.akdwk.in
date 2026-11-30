@@ -20,6 +20,12 @@ final class PublicController
         return Response::html(View::render('pages/landing', ['stats' => $stats, 'loggedIn' => Auth::check()], 'layouts/blank'));
     }
 
+    /** Public privacy policy (also the Chrome Web Store privacy-policy URL). */
+    public function privacy(Request $req): Response
+    {
+        return Response::html(View::render('pages/privacy', ['title' => 'Privacy Policy'], 'layouts/blank'));
+    }
+
     /** Liveness/readiness probe — reveals no internals. */
     public function health(Request $req): Response
     {

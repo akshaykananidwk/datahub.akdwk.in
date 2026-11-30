@@ -1,0 +1,20 @@
+{
+  "name": "akdatahub-chrome-extension",
+  "version": "1.0.0",
+  "description": "AK DataHub Chrome Extension (Manifest V3). No runtime dependencies.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "build": "node build/build.mjs",
+    "build:test": "node build/build.mjs --test-build",
+    "icons": "NODE_PATH=$(npm root -g) node tools/make-icons.mjs",
+    "e2e": "NODE_PATH=$(npm root -g) node tests/e2e/run-mock.mjs",
+    "e2e:real": "NODE_PATH=$(npm root -g) node tests/e2e/run-real.mjs",
+    "mock-server": "node tests/e2e/mock-server.mjs --port 8099"
+  }
+}

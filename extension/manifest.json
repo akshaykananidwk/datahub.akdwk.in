@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "AK DataHub",
+  "version": "1.0.0",
+  "description": "Start AK DataHub extraction jobs from your Google Maps search. Reads only the search URL you open the popup on.",
+  "minimum_chrome_version": "116",
+  "homepage_url": "https://datahub.akdwk.in",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "AK DataHub",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": ["storage", "activeTab", "alarms"],
+  "host_permissions": ["https://datahub.akdwk.in/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"]
+}

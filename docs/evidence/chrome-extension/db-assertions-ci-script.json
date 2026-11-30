@@ -1,0 +1,39 @@
+{
+    "extension_jobs": [
+        {
+            "uuid": "ce598255-e894-4dda-8b10-7ef85f597240",
+            "status": "completed",
+            "source_type": "CHROME_EXTENSION",
+            "provider": "mock",
+            "total_records": 20,
+            "processed_records": 20
+        },
+        {
+            "uuid": "3ba07a57-8b56-460c-b4b9-3e1b712e500e",
+            "status": "cancelled",
+            "source_type": "CHROME_EXTENSION",
+            "provider": "mock",
+            "total_records": 452,
+            "processed_records": 20
+        }
+    ],
+    "records_by_source": [
+        {
+            "source_type": "CHROME_EXTENSION",
+            "data_type": "DEMO",
+            "c": 39
+        }
+    ],
+    "devices": [
+        {
+            "name": "E2E Chromium",
+            "browser": "Chrome",
+            "browser_version": "158.0.0.0",
+            "os": "Linux",
+            "extension_version": "1.0.0",
+            "status": "active"
+        }
+    ],
+    "live_records": 0,
+    "ok": true
+}

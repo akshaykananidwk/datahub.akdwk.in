@@ -1,0 +1,12 @@
+/* Options page */
+body.options { min-width: 360px; }
+.options .app-header { padding: 16px 24px; }
+.wrap { max-width: 680px; margin: 20px auto; padding: 0 16px 24px; }
+.options .card { padding: 18px 20px; margin-bottom: 14px; }
+.options .card-title { font-size: 15px; margin-bottom: 8px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.kv { margin: 0 0 12px; display: grid; gap: 6px; }
+.kv div { display: flex; gap: 12px; }
+.kv dt { width: 150px; color: var(--muted); font-weight: 600; font-size: 12px; }
+.kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
