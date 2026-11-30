@@ -61,6 +61,13 @@ function SigOf([string]$Dir) { Get-Content (Get-ChildItem $Dir -Filter *.sig.jso
 function AgentProcs { Get-Process -Name AKDataHubAgent -ErrorAction SilentlyContinue }
 function StopAgents { AgentProcs | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
 
+# The web server must be started in THIS step: GitHub's Windows runner terminates
+# processes created by a step when that step ends.
+$phpLog = Join-Path $Evidence "php-server.log"
+$server = Start-Process php -ArgumentList '-S', '127.0.0.1:8099', '-t', 'public', 'public/index.php' -WorkingDirectory $WebDir -RedirectStandardError $phpLog -RedirectStandardOutput (Join-Path $Evidence "php-server-out.log") -PassThru
+$up = WaitFor { try { (Invoke-WebRequest "$Server/health" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } catch { $false } } 30 1
+Check "Website running on this Windows runner (/health 200)" $up "pid $($server.Id)"
+
 $os = Get-CimInstance Win32_OperatingSystem
 Check "Runner operating system recorded" $true ("{0} build {1}" -f $os.Caption, $os.BuildNumber)
 
@@ -135,13 +142,14 @@ Check "Update history recorded success" ((Test-Path $hist) -and ((Get-Content $h
 
 # ---------------------------------------------------------------- updater negative tests (direct, separate updater EXE)
 StopAgents
+$verBefore = (Get-Content "$AppDir\version.txt" -Raw).Trim()
 $upd = Join-Path $env:RUNNER_TEMP "akdh_updater_test.exe"
 Copy-Item "$AppDir\akdh_updater.exe" $upd -Force
 $tampered = Join-Path $env:RUNNER_TEMP "tampered-setup.exe"
 Copy-Item $setup101.FullName $tampered -Force
 Add-Content -Path $tampered -Value "tamper" -NoNewline
 $r = Start-Process $upd -ArgumentList "--installer", "`"$tampered`"", "--sha256", $sig101.sha256, "--signature", $sig101.signature, "--pid", "0", "--app-dir", "`"$AppDir`"", "--expected-version", "1.0.1", "--no-relaunch" -Wait -PassThru
-Check "Updater refuses tampered installer (SHA-256 mismatch)" ($r.ExitCode -ne 0 -and (Get-Content "$AppDir\version.txt" -Raw).Trim() -eq "1.0.1") "exit $($r.ExitCode)"
+Check "Updater refuses tampered installer (SHA-256 mismatch)" ($r.ExitCode -ne 0 -and (Get-Content "$AppDir\version.txt" -Raw).Trim() -eq $verBefore) "exit $($r.ExitCode), version stays $verBefore"
 $wrongKey = Join-Path $env:RUNNER_TEMP "wrong_key.pem"
 python "$DesktopDir\tools\gen_keypair.py" --out $wrongKey | Out-Null
 $wrongSig = (python "$DesktopDir\tools\sign_release.py" --key $wrongKey --file $setup101.FullName | ConvertFrom-Json).signature
@@ -154,7 +162,7 @@ $failSig = python "$DesktopDir\tools\sign_release.py" --key $TestKey --file $Fai
 $before = (Get-FileHash "$AppDir\AKDataHubAgent.exe").Hash
 $r = Start-Process $upd -ArgumentList "--installer", "`"$FailInstaller`"", "--sha256", $failSig.sha256, "--signature", $failSig.signature, "--pid", "0", "--app-dir", "`"$AppDir`"", "--expected-version", "1.0.2", "--from-version", "1.0.1", "--no-relaunch" -Wait -PassThru
 $after = if (Test-Path "$AppDir\AKDataHubAgent.exe") { (Get-FileHash "$AppDir\AKDataHubAgent.exe").Hash } else { "" }
-Check "Failed install is rolled back (agent intact, still v1.0.1)" ($r.ExitCode -ne 0 -and $after -eq $before -and (Get-Content "$AppDir\version.txt" -Raw).Trim() -eq "1.0.1") "exit $($r.ExitCode)"
+Check "Failed install is rolled back (agent intact, version unchanged)" ($r.ExitCode -ne 0 -and $after -eq $before -and (Get-Content "$AppDir\version.txt" -Raw).Trim() -eq $verBefore) "exit $($r.ExitCode), version $verBefore"
 if (Test-Path $hist) { Copy-Item $hist "$Evidence\update_history-final.json" }
 Check "Rollback recorded in update history" ((Test-Path $hist) -and ((Get-Content $hist -Raw) -match 'roll')) ""
 

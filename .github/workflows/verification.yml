@@ -51,15 +51,12 @@ jobs:
         run: |
           mysql --user=root --password=root --host=127.0.0.1 --protocol=TCP -e "CREATE DATABASE akdh_win CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
           php web/bin/install.php --db-host=127.0.0.1 --db-name=akdh_win --db-user=root --db-pass=root --admin-email=ci@example.com --admin-password=CiAdminPass123 --url=http://127.0.0.1:8099 --demo=1500
-          Start-Process php -ArgumentList '-S','127.0.0.1:8099','-t','public','public/index.php' -WorkingDirectory web -RedirectStandardOutput "$env:RUNNER_TEMP\php-out.log" -RedirectStandardError "$env:RUNNER_TEMP\php-err.log"
-          Start-Sleep 2
-          (Invoke-WebRequest http://127.0.0.1:8099/health -UseBasicParsing).Content
+          # the web server itself is started inside ci/windows-e2e.ps1 (same step as the checks)
       - name: Windows end-to-end checks
         run: ./ci/windows-e2e.ps1 -WebDir "$pwd\web" -V100Dir "$env:RUNNER_TEMP\v100" -V101Dir "$env:RUNNER_TEMP\v101" -FailInstaller "$env:RUNNER_TEMP\fail\fail_installer.exe" -TestKey "$env:RUNNER_TEMP\ci_test_key.pem" -DesktopDir "$pwd\desktop" -Evidence "$pwd\evidence"
       - name: Collect server logs
         if: always()
         run: |
-          Copy-Item "$env:RUNNER_TEMP\php-err.log" evidence\php-server.log -ErrorAction SilentlyContinue
           Copy-Item web\storage\logs\* evidence\ -ErrorAction SilentlyContinue
       - name: Destroy test key
         if: always()
