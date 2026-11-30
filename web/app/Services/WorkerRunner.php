@@ -17,9 +17,9 @@ final class WorkerRunner
     private int $processed = 0;
     private int $startedAt;
 
-    public function __construct(private ?\Closure $out = null)
+    public function __construct(private ?\Closure $out = null, string $idPrefix = '')
     {
-        $this->id = gethostname() . ':' . getmypid() . ':' . bin2hex(random_bytes(2));
+        $this->id = $idPrefix . gethostname() . ':' . getmypid() . ':' . bin2hex(random_bytes(2));
         $this->startedAt = time();
     }
 
@@ -159,6 +159,40 @@ final class WorkerRunner
             'scheduled_backup' => (int)(bool)(new BackupService())->create('full', 'scheduled'),
             default => throw new \RuntimeException('Unknown scheduled handler'),
         };
+    }
+
+    public function processed(): int
+    {
+        return $this->processed;
+    }
+
+    /** True when a cron/daemon worker (not a browser-triggered run) reported in the last 3 minutes. */
+    public static function cronAlive(): bool
+    {
+        try {
+            return (bool)DB::scalar('SELECT COUNT(*) FROM worker_heartbeats WHERE worker_id NOT LIKE "web:%" AND last_seen_at > NOW() - INTERVAL 3 MINUTE');
+        } catch (\Throwable) {
+            return true; // never block pages on this check
+        }
+    }
+
+    /** Work currently waiting for a worker. */
+    public static function backlog(): array
+    {
+        return [
+            'server_jobs' => (int)DB::scalar('SELECT COUNT(*) FROM extraction_jobs WHERE status IN ("queued","running") AND execution_target = "server" AND deleted_at IS NULL'),
+            'queue' => (int)DB::scalar('SELECT COUNT(*) FROM queue_jobs WHERE status = "pending" AND available_at <= NOW()'),
+        ];
+    }
+
+    /** Best guess of the PHP CLI binary for cron (e.g. /opt/cpanel/ea-php85/root/usr/bin/php). */
+    public static function suggestedCron(): string
+    {
+        $php = PHP_BINDIR . '/php';
+        if (!is_file($php)) {
+            $php = '/usr/local/bin/php';
+        }
+        return $php . ' ' . AKDH_ROOT . '/bin/worker.php --once --max-time=55 --quiet';
     }
 
     public static function status(): array

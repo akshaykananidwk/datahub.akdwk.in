@@ -45,3 +45,27 @@ T::test('a failing migration via the web button restores the database', function
         DB::query('DROP TABLE IF EXISTS test_failing_half');
     }
 });
+
+T::suite('Background worker visibility (shared hosting without cron)');
+T::test('no cron worker → banner with cron command; "Run worker now" processes waiting jobs from the browser', function () {
+    DB::query('DELETE FROM worker_heartbeats');
+    DB::query('UPDATE extraction_jobs SET status = "cancelled" WHERE status IN ("queued","running","paused")');
+    $job = App\Services\JobService::create(['keyword' => 'clinic', 'limit' => 15, 'execution_target' => 'server', 'allow_duplicate' => true], $GLOBALS['ADMIN_ID']);
+    $admin = $GLOBALS['ADMIN_HTTP'];
+    $page = $admin->get('/dashboard')['body'];
+    ok(str_contains($page, 'Background worker is not running'), 'banner shown');
+    ok(str_contains($page, '/bin/worker.php --once --max-time=55 --quiet'), 'cron command shown');
+    ok(str_contains($page, '1</strong> job(s)'), 'backlog shown');
+    $tok = $admin->csrf();
+    $admin->post('/system/run-worker', ['_csrf' => $tok]);
+    eq('completed', App\Services\JobService::find((int)$job['id'])['status'], 'job processed from the browser');
+    ok(!App\Services\WorkerRunner::cronAlive(), 'a browser run does not pretend cron is configured');
+    (new App\Services\WorkerRunner())->run(5, true); // a real (CLI) worker run
+    ok(App\Services\WorkerRunner::cronAlive());
+    ok(!str_contains($admin->get('/dashboard')['body'], 'Background worker is not running'), 'banner disappears once cron runs');
+    $viewer = new Http($GLOBALS['BASE']);
+    $viewer->login('viewer@test.local', 'Viewer12345pass');
+    DB::query('DELETE FROM worker_heartbeats');
+    ok(!str_contains($viewer->get('/dashboard')['body'], 'Background worker is not running'), 'viewers are not shown the admin banner');
+    eq(403, $viewer->post('/system/run-worker', ['_csrf' => $viewer->csrf()])['status']);
+});

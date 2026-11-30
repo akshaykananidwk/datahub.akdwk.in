@@ -162,6 +162,24 @@ final class SystemController extends Controller
         }, '/updates');
     }
 
+    /** Process waiting work from the browser (works before cron is configured). */
+    public function runWorkerNow(Request $req): Response
+    {
+        return $this->form($req, function () {
+            ignore_user_abort(true);
+            @set_time_limit(90);
+            $before = WorkerRunner::backlog();
+            $w = new WorkerRunner(null, 'web:');
+            $w->run(25, true);
+            $after = WorkerRunner::backlog();
+            Audit::log('worker.run_from_browser', 'worker', null, ['before' => $before, 'after' => $after]);
+            flash('success', sprintf('Worker ran for up to 25 s: %d batch(es)/task(s) processed. Waiting server jobs: %d → %d, queued tasks: %d → %d.%s',
+                $w->processed(), $before['server_jobs'], $after['server_jobs'], $before['queue'], $after['queue'],
+                ($after['server_jobs'] || $after['queue']) ? ' Click again to continue, or set up the cron job so this happens automatically.' : ''));
+            return null;
+        }, '/logs?tab=workers');
+    }
+
     // ---------------- backups ----------------
     public function backups(Request $req): Response
     {
