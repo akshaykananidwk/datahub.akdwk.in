@@ -61,6 +61,8 @@ T::test('full encrypted backup and database restore', function () {
     DB::query('INSERT INTO categories (uuid, tenant_id, name, slug, created_at) VALUES (UUID(), 1, "Temp Restore Test", "temp-restore-test", NOW())');
     $svc->restore($b, false, true);
     eq($before, (int)DB::scalar('SELECT COUNT(*) FROM categories'), 'database restored');
+    eq('completed', DB::scalar('SELECT status FROM backups WHERE id = ?', [$b['id']]), 'backup record survives its own restore');
+    ok((int)DB::scalar('SELECT size_bytes FROM backups WHERE id = ?', [$b['id']]) > 0);
     file_put_contents("$site/app/helpers.php", '<?php // corrupted');
     $svc->restore($b, true, false, UpdateService::ALLOWLIST);
     ok(str_contains((string)file_get_contents("$site/app/helpers.php"), 'function e('), 'files restored');

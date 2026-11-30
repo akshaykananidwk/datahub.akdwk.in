@@ -159,6 +159,11 @@ final class BackupService
         if ($database && $backup['db_path']) {
             $sql = $this->plainCopy($backup['db_path']);
             $report['statements'] = DbDumper::restore($sql);
+            // the dump was taken while this backup's own row still said "running";
+            // put the completed record back so the backup stays usable after the restore
+            $row = array_intersect_key($backup, array_flip(['id', 'uuid', 'type', 'reason', 'app_version', 'files_path', 'db_path', 'size_bytes', 'sha256', 'encrypted', 'status', 'error', 'created_by', 'created_at']));
+            DB::query('DELETE FROM backups WHERE id = ?', [$backup['id']]);
+            DB::insert('backups', $row);
             if ($sql !== $this->root . '/' . $backup['db_path']) {
                 @unlink($sql);
             }
