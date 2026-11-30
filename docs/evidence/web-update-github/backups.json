@@ -1,24 +1,24 @@
 [
     {
-        "uuid": "7fe36230-90dd-415f-b7b9-8ffd730d9a24",
+        "uuid": "66f07d56-44a9-46fe-8e61-0c0e67f16d93",
         "type": "full",
         "reason": "pre_update",
         "status": "completed",
         "encrypted": 1,
-        "size_bytes": 931172,
-        "files_path": "storage/backups/7fe36230-90dd-415f-b7b9-8ffd730d9a24/files.zip.enc",
-        "db_path": "storage/backups/7fe36230-90dd-415f-b7b9-8ffd730d9a24/database.sql.enc",
-        "created_at": "2026-11-30 20:08:33"
+        "size_bytes": 935132,
+        "files_path": "storage/backups/66f07d56-44a9-46fe-8e61-0c0e67f16d93/files.zip.enc",
+        "db_path": "storage/backups/66f07d56-44a9-46fe-8e61-0c0e67f16d93/database.sql.enc",
+        "created_at": "2026-11-30 21:39:42"
     },
     {
-        "uuid": "dc9d9f72-2899-4418-b395-2604c7ba335a",
+        "uuid": "2d4cfd89-4cb1-410a-a9fe-3de695fbf749",
         "type": "full",
         "reason": "pre_update",
         "status": "completed",
         "encrypted": 1,
-        "size_bytes": 935928,
-        "files_path": "storage/backups/dc9d9f72-2899-4418-b395-2604c7ba335a/files.zip.enc",
-        "db_path": "storage/backups/dc9d9f72-2899-4418-b395-2604c7ba335a/database.sql.enc",
-        "created_at": "2026-11-30 20:08:43"
+        "size_bytes": 939813,
+        "files_path": "storage/backups/2d4cfd89-4cb1-410a-a9fe-3de695fbf749/files.zip.enc",
+        "db_path": "storage/backups/2d4cfd89-4cb1-410a-a9fe-3de695fbf749/database.sql.enc",
+        "created_at": "2026-11-30 21:39:50"
     }
 ]

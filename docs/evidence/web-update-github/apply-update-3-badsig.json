@@ -1,33 +1,33 @@
 {
     "id": 3,
-    "uuid": "3187ea27-e013-4619-b571-7c3d82d3c406",
-    "from_version": "1.0.1-ci.46441109367",
-    "to_version": "1.0.3-ci.46441109367",
-    "commit_sha": "f00ef4d11c37d2fc63ea5e03517e448fd12b1727",
-    "commit_message": "Add Windows E2E, GitHub update round-trip and deployment package CI; rollback removes release-added files\n\n- ci/windows-e2e.ps1: installs the real built installer on a Windows runner, pairs\n  the installed EXE with a live website, processes a job, captures GUI screenshots,\n  performs a website-triggered self-update, tests tampered/wrong-key/failed-install\n  rollback, wipes credentials and uninstalls\n- ci/web-update-github.sh: signed test releases published to GitHub Releases, applied\n  through t",
+    "uuid": "9c0527d5-23dd-4a37-ae17-95d3f893e2df",
+    "from_version": "1.0.1-ci.46454620121",
+    "to_version": "1.0.3-ci.46454620121",
+    "commit_sha": "2d05f281c12fbd6378a864858ab6576bc2ad7e8e",
+    "commit_message": "CI(Windows): start the PHP server inside the E2E step\n\nGitHub's Windows runner terminates processes created by a step when the step ends, so\nthe server started in the previous step was gone (agent ConnectionError). Updater\nnegative checks now compare against the pre-test version.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01S8qMVrWbyjjvEiAsEMp2JT",
     "status": "failed",
     "backup_id": null,
     "steps": [
         {
-            "at": "20:08:51",
+            "at": "21:39:56",
             "step": "Verified admin permission",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:51",
+            "at": "21:39:56",
             "step": "Update lock acquired",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:53",
+            "at": "21:39:59",
             "step": "Downloaded release",
-            "detail": "akdatahub-web-1.0.3-ci.46441109367.zip (657.7 KB)",
+            "detail": "akdatahub-web-1.0.3-ci.46454620121.zip (662.1 KB)",
             "status": "ok"
         },
         {
-            "at": "20:08:53",
+            "at": "21:39:59",
             "step": "Update failed",
             "detail": "Release signature verification FAILED.",
             "status": "error"
@@ -38,6 +38,6 @@
     "rollback_details": null,
     "error_log": "Release signature verification FAILED.",
     "started_by": 1,
-    "started_at": "2026-11-30 20:08:51",
-    "finished_at": "2026-11-30 20:08:53"
+    "started_at": "2026-11-30 21:39:56",
+    "finished_at": "2026-11-30 21:39:59"
 }

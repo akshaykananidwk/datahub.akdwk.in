@@ -1,87 +1,87 @@
 {
     "id": 2,
-    "uuid": "cf340394-d071-4719-bba0-0a83d71dca6f",
-    "from_version": "1.0.1-ci.46441109367",
-    "to_version": "1.0.2-ci.46441109367",
-    "commit_sha": "f00ef4d11c37d2fc63ea5e03517e448fd12b1727",
-    "commit_message": "Add Windows E2E, GitHub update round-trip and deployment package CI; rollback removes release-added files\n\n- ci/windows-e2e.ps1: installs the real built installer on a Windows runner, pairs\n  the installed EXE with a live website, processes a job, captures GUI screenshots,\n  performs a website-triggered self-update, tests tampered/wrong-key/failed-install\n  rollback, wipes credentials and uninstalls\n- ci/web-update-github.sh: signed test releases published to GitHub Releases, applied\n  through t",
+    "uuid": "93a8d54f-6484-4d18-8f89-7e6a7d4bcc46",
+    "from_version": "1.0.1-ci.46454620121",
+    "to_version": "1.0.2-ci.46454620121",
+    "commit_sha": "2d05f281c12fbd6378a864858ab6576bc2ad7e8e",
+    "commit_message": "CI(Windows): start the PHP server inside the E2E step\n\nGitHub's Windows runner terminates processes created by a step when the step ends, so\nthe server started in the previous step was gone (agent ConnectionError). Updater\nnegative checks now compare against the pre-test version.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01S8qMVrWbyjjvEiAsEMp2JT",
     "status": "rolled_back",
-    "backup_id": 2,
+    "backup_id": null,
     "steps": [
         {
-            "at": "20:08:41",
+            "at": "21:39:47",
             "step": "Verified admin permission",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:41",
+            "at": "21:39:47",
             "step": "Update lock acquired",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Downloaded release",
-            "detail": "akdatahub-web-1.0.2-ci.46441109367.zip (657.9 KB)",
+            "detail": "akdatahub-web-1.0.2-ci.46454620121.zip (662.4 KB)",
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Verified signature and SHA-256 checksum",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Validated archive (allowlist, protected files, paths)",
-            "detail": "version 1.0.2-ci.46441109367",
+            "detail": "version 1.0.2-ci.46454620121",
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Maintenance mode enabled",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Backed up application files and database",
-            "detail": "backup dc9d9f72-2899-4418-b395-2604c7ba335a",
+            "detail": "backup 2d4cfd89-4cb1-410a-a9fe-3de695fbf749",
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Applied release files (protected files preserved)",
-            "detail": "141 files",
+            "detail": "142 files",
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Update failed",
             "detail": "Migration 0091 statement #1 failed: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'THIS IS NOT VALID SQL' at line 1",
             "status": "error"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:50",
             "step": "Rollback started",
             "detail": null,
             "status": "warning"
         },
         {
-            "at": "20:08:43",
-            "step": "Restored previous files",
-            "detail": "{\"files_restored\":140}",
+            "at": "21:39:52",
+            "step": "Restored previous files and database",
+            "detail": "{\"files_restored\":141,\"statements\":105}",
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:52",
             "step": "Services restarted",
             "detail": null,
             "status": "ok"
         },
         {
-            "at": "20:08:43",
+            "at": "21:39:52",
             "step": "Post-rollback health check",
             "detail": null,
             "status": "ok"
@@ -90,8 +90,9 @@
     "migrations_applied": null,
     "health_check": null,
     "rollback_details": {
-        "backup": "dc9d9f72-2899-4418-b395-2604c7ba335a",
-        "files_restored": 140,
+        "backup": "2d4cfd89-4cb1-410a-a9fe-3de695fbf749",
+        "files_restored": 141,
+        "statements": 105,
         "new_files_removed": 1,
         "health": {
             "database": true,
@@ -106,6 +107,6 @@
     },
     "error_log": "Migration 0091 statement #1 failed: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'THIS IS NOT VALID SQL' at line 1",
     "started_by": 1,
-    "started_at": "2026-11-30 20:08:41",
-    "finished_at": "2026-11-30 20:08:43"
+    "started_at": "2026-11-30 21:39:47",
+    "finished_at": "2026-11-30 21:39:52"
 }

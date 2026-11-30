@@ -1,18 +1,18 @@
 [
   {
     "check": "Website installed (v1.0.0)",
-    "result": "FAIL",
+    "result": "PASS",
     "detail": ""
   },
   {
     "check": "Ephemeral Ed25519 test key generated on runner",
     "result": "PASS",
-    "detail": "public=OvLenxfWbgJhSvPGd6wMnvPqbSbyOcV0OAXsdQPbmWY="
+    "detail": "public=6QilAyOKj8bSjVURX5OLgmNoT+8JYProHdW7txGAuAk="
   },
   {
     "check": "Check for update (GitHub API) finds signed release",
     "result": "PASS",
-    "detail": "{\"installed_version\":\"1.0.0\",\"version\":\"1.0.1-ci.46441109367\",\"commit_sha\":\"f00ef4d11c37d2fc63ea5e03517e448fd12b1727\",\"has_assets\":true}"
+    "detail": "{\"installed_version\":\"1.0.0\",\"version\":\"1.0.1-ci.46454620121\",\"commit_sha\":\"2d05f281c12fbd6378a864858ab6576bc2ad7e8e\",\"has_assets\":true}"
   },
   {
     "check": "Update downloaded from GitHub, verified and applied",
@@ -20,7 +20,7 @@
     "detail": ""
   },
   {
-    "check": "VERSION is 1.0.1-ci.46441109367",
+    "check": "VERSION is 1.0.1-ci.46454620121",
     "result": "PASS",
     "detail": ""
   },
@@ -55,7 +55,7 @@
     "detail": "Migration 0091 statement #1 failed: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the"
   },
   {
-    "check": "VERSION restored to 1.0.1-ci.46441109367",
+    "check": "VERSION restored to 1.0.1-ci.46454620121",
     "result": "PASS",
     "detail": ""
   },
@@ -66,7 +66,7 @@
   },
   {
     "check": "Database restored (half-applied migration removed)",
-    "result": "FAIL",
+    "result": "PASS",
     "detail": ""
   },
   {
@@ -107,12 +107,27 @@
   {
     "check": "Encrypted pre-update backups created",
     "result": "PASS",
-    "detail": "[{\"reason\":\"pre_update\",\"encrypted\":1,\"size_bytes\":931172},{\"reason\":\"pre_update\",\"encrypted\":1,\"size_bytes\":935928}]"
+    "detail": "[{\"reason\":\"pre_update\",\"encrypted\":1,\"size_bytes\":935132},{\"reason\":\"pre_update\",\"encrypted\":1,\"size_bytes\":939813}]"
   },
   {
     "check": "Backup files carry the AKDHENC1 encrypted header",
     "result": "PASS",
     "detail": ""
+  },
+  {
+    "check": "Final database integrity: CHECK TABLE, foreign keys, migrations, backup records",
+    "result": "PASS",
+    "detail": "{\"tables\":41,\"fks\":30,\"orphans\":[],\"pending\":[],\"counts\":{\"users\":1,\"roles\":4,\"categories\":20,\"mock_businesses\":500,\"business_records\":0,\"backups_completed\":2,\"backups_incomplete\":0}}"
+  },
+  {
+    "check": "Encrypted backup restored; backup record still consistent",
+    "result": "PASS",
+    "detail": "{\"statements\":105,\"backup\":\"2d4cfd89-4cb1-410a-a9fe-3de695fbf749\",\"status_after\":\"completed\"}"
+  },
+  {
+    "check": "Database integrity after backup restore",
+    "result": "PASS",
+    "detail": "{\"orphans\":[],\"pending\":[],\"counts\":{\"users\":1,\"roles\":4,\"categories\":20,\"mock_businesses\":500,\"business_records\":0,\"backups_completed\":2,\"backups_incomplete\":0}}"
   },
   {
     "check": "Update Manager screenshot captured",
