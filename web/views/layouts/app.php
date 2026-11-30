@@ -102,11 +102,12 @@ $initials = strtoupper(implode('', array_map(fn($p) => mb_substr($p, 0, 1), arra
       <?php foreach ($flashes as $f): if ($f['type'] === 'danger' || !empty($f['html'])): ?>
         <div class="alert alert-<?= e($f['type']) ?> alert-dismissible fade show" role="alert"><?= !empty($f['html']) ? $f['message'] : e($f['message']) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
       <?php endif; endforeach; ?>
-      <?php if (can('extraction.manage') && !App\Services\WorkerRunner::cronAlive()): $bl = App\Services\WorkerRunner::backlog(); ?>
+      <?php try { $workerMissing = can('extraction.manage') && !App\Services\WorkerRunner::cronAlive(); $bl = $workerMissing ? App\Services\WorkerRunner::backlog() : []; $cronCmd = $workerMissing ? App\Services\WorkerRunner::suggestedCron() : ''; } catch (\Throwable) { $workerMissing = false; } // an advisory banner must never break a page ?>
+      <?php if ($workerMissing): ?>
         <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
           <i class="bi bi-exclamation-triangle-fill"></i>
           <div class="flex-grow-1"><strong>Background worker is not running.</strong> Jobs processed by the server, exports and maintenance wait until it runs<?= $bl['server_jobs'] || $bl['queue'] ? ' — <strong>' . (int)$bl['server_jobs'] . '</strong> job(s) and <strong>' . (int)$bl['queue'] . '</strong> task(s) are waiting' : '' ?>.
-            <?php if (can('settings.manage')): ?><div class="small mt-1">Add this <strong>cron job</strong> (every minute) in your hosting panel: <code class="user-select-all"><?= e(App\Services\WorkerRunner::suggestedCron()) ?></code> <button type="button" class="btn btn-sm btn-link p-0 align-baseline" data-copy="<?= e(App\Services\WorkerRunner::suggestedCron()) ?>">copy</button></div><?php endif; ?>
+            <?php if (can('settings.manage')): ?><div class="small mt-1">Add this <strong>cron job</strong> (every minute) in your hosting panel: <code class="user-select-all"><?= e($cronCmd) ?></code> <button type="button" class="btn btn-sm btn-link p-0 align-baseline" data-copy="<?= e($cronCmd) ?>">copy</button></div><?php endif; ?>
           </div>
           <form method="post" action="<?= url('/system/run-worker') ?>"><?= csrf_field() ?><button class="btn btn-sm btn-warning" data-loading="Processing…"><i class="bi bi-play-fill me-1"></i>Run worker now</button></form>
         </div>

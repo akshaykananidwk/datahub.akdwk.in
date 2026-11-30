@@ -185,14 +185,13 @@ final class WorkerRunner
         ];
     }
 
-    /** Best guess of the PHP CLI binary for cron (e.g. /opt/cpanel/ea-php85/root/usr/bin/php). */
+    /**
+     * Cron command for this server. Built from PHP_BINDIR without touching the filesystem:
+     * hosts with open_basedir (aaPanel/BT, cPanel CageFS…) forbid even is_file() outside the site.
+     */
     public static function suggestedCron(): string
     {
-        $php = PHP_BINDIR . '/php';
-        if (!is_file($php)) {
-            $php = '/usr/local/bin/php';
-        }
-        return $php . ' ' . AKDH_ROOT . '/bin/worker.php --once --max-time=55 --quiet';
+        return rtrim(PHP_BINDIR, '/') . '/php ' . AKDH_ROOT . '/bin/worker.php --once --max-time=55 --quiet';
     }
 
     public static function status(): array

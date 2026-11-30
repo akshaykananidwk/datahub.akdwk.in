@@ -44,7 +44,13 @@ echo "Installed test instance: " . implode('; ', $summary) . "\n";
 // ---- start app server ----
 $port = 18000 + random_int(0, 999);
 $env = array_merge(getenv(), ['AKDH_CONFIG' => "$work/config.php", 'AKDH_LOCK' => "$work/installed.lock"]);
-$server = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", '-t', AKDH_ROOT . '/public', AKDH_ROOT . '/public/index.php'], [1 => ['file', "$work/server.log", 'a'], 2 => ['file', "$work/server.log", 'a']], $pipes, AKDH_ROOT, $env);
+// AKDH_TEST_OPEN_BASEDIR=1: run the web server like aaPanel/BT hosting (only the site dir + /tmp readable)
+$serverArgs = [PHP_BINARY];
+if (getenv('AKDH_TEST_OPEN_BASEDIR')) {
+    $serverArgs = array_merge($serverArgs, ['-d', 'open_basedir=' . AKDH_ROOT . '/:' . sys_get_temp_dir() . '/']);
+    echo "Web server runs with open_basedir=" . AKDH_ROOT . '/:' . sys_get_temp_dir() . "/\n";
+}
+$server = proc_open(array_merge($serverArgs, ['-S', "127.0.0.1:$port", '-t', AKDH_ROOT . '/public', AKDH_ROOT . '/public/index.php']), [1 => ['file', "$work/server.log", 'a'], 2 => ['file', "$work/server.log", 'a']], $pipes, AKDH_ROOT, $env);
 $GLOBALS['BASE'] = "http://127.0.0.1:$port";
 for ($i = 0; $i < 50; $i++) {
     if (@file_get_contents($GLOBALS['BASE'] . '/health') !== false) {

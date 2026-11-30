@@ -12,7 +12,12 @@ jobs:
       matrix:
         php: ['8.2', '8.3', '8.4', '8.5']   # 8.5 = production server (curl_close deprecation incident)
         repeat: [1, 2]      # repeated runs to surface intermittent failures
-    name: test (PHP ${{ matrix.php }}, run ${{ matrix.repeat }})
+        basedir: ['']
+        include:
+          - php: '8.5'      # production-like: aaPanel/BT restrict PHP to the site dir + /tmp
+            repeat: 1
+            basedir: '1'
+    name: test (PHP ${{ matrix.php }}, run ${{ matrix.repeat }}${{ matrix.basedir && ', open_basedir' || '' }})
     services:
       mysql:
         image: mysql:8.0
@@ -36,11 +41,12 @@ jobs:
           AKDH_TEST_DB: akdh_test
           AKDH_TEST_DB_USER: root
           AKDH_TEST_DB_PASS: root
+          AKDH_TEST_OPEN_BASEDIR: ${{ matrix.basedir }}
         run: php tests/run.php
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-test-results-php${{ matrix.php }}-${{ matrix.repeat }}
+          name: web-test-results-php${{ matrix.php }}-${{ matrix.repeat }}${{ matrix.basedir && '-basedir' || '' }}
           path: |
             web/tests/results.json
             web/tests/*.log
