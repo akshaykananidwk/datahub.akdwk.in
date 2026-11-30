@@ -49,9 +49,18 @@ publish() { # $1 version, $2 mutate-fn, $3 key-file
   echo "<?php // CI release $v" > "$src/app/CiReleaseMarker.php"
   $2 "$src"
   AKDH_RELEASE_KEY=$(cat "$3") php "$ROOT/web/bin/make-release.php" --root="$src" --version="$v" --out="$out" > /dev/null
-  gh release create "web-v$v" "$out"/akdatahub-web-$v.zip "$out/SHA256SUMS" "$out/SHA256SUMS.sig" --repo "$GITHUB_REPOSITORY" \
-     --target "$GITHUB_SHA" --title "CI update test $v (auto-deleted)" --notes "Automated update verification. Deleted at the end of run $RUN." --latest >/dev/null
+  local created=0
+  for attempt in 1 2 3 4 5; do  # GitHub throttles rapid release creation by workflow tokens (403)
+    if gh release create "web-v$v" "$out"/akdatahub-web-$v.zip "$out/SHA256SUMS" "$out/SHA256SUMS.sig" --repo "$GITHUB_REPOSITORY" \
+       --target "$GITHUB_SHA" --title "CI update test $v (auto-deleted)" --notes "Automated update verification. Deleted at the end of run $RUN." --latest >/dev/null; then
+      created=1; break
+    fi
+    gh release delete "web-v$v" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
+    sleep $((attempt * 20))
+  done
   TAGS+=("web-v$v")
+  check $created "GitHub release web-v$v published" ""
+  [ "$created" = 1 ] || return 1
   for i in $(seq 1 20); do  # wait until the release is visible through the API
     [ "$(CLI check-update 2>/dev/null | jq -r .version)" = "$v" ] && return 0; sleep 3
   done
@@ -92,7 +101,7 @@ check $([ "$(sha256sum "$SITE/app/CiReleaseMarker.php" | cut -d' ' -f1)" = "$MAR
 check $([ "$(CLI table-exists ci_broken_half | jq -r .exists)" = false ] && echo 1 || echo 0) "Database restored (half-applied migration removed)"
 check $([ "$(CLI table-exists ci_update_marker | jq -r .exists)" = true ] && echo 1 || echo 0) "Previously applied data kept"
 check $([ ! -f "$SITE/database/migrations/0091_ci_broken.php" ] && echo 1 || echo 0) "Files added by the failed release removed"
-check $([ "$(jq '.rollback_details.health | [.[]] | all' "$EVIDENCE/apply-update-2-rollback.json")" = true ] && echo 1 || echo 0) "Post-rollback health checks passed" "$(jq -c .rollback_details.health "$EVIDENCE/apply-update-2-rollback.json")"
+check $([ "$(jq '(.rollback_details.health // {x:false}) | [.[]] | all' "$EVIDENCE/apply-update-2-rollback.json")" = true ] && echo 1 || echo 0) "Post-rollback health checks passed" "$(jq -c .rollback_details.health "$EVIDENCE/apply-update-2-rollback.json")"
 check $([ "$(sha256sum "$SITE/config/config.php" | cut -d' ' -f1)" = "$CFG_HASH" ] && echo 1 || echo 0) "config/config.php untouched after rollback"
 
 # ---- 3. wrong signing key → refused
@@ -114,9 +123,11 @@ mysql -h127.0.0.1 -uroot -proot akdh_update_ci -e "SELECT from_version,to_versio
 # ---- final database integrity (after success, rollback and refused update)
 CLI integrity > "$EVIDENCE/db-integrity.json"
 check $([ "$(jq -r .ok "$EVIDENCE/db-integrity.json")" = true ] && echo 1 || echo 0) "Final database integrity: CHECK TABLE, foreign keys, migrations, backup records" "$(jq -c '{tables: (.tables|length), fks: .foreign_keys_checked, orphans, pending: .migrations.pending, counts}' "$EVIDENCE/db-integrity.json")"
-# backup restoration end-to-end: restore the latest pre-update backup's database and re-check
-php -r 'chdir($argv[1]); require "app/bootstrap.php"; $b = App\Core\DB::one("SELECT * FROM backups WHERE status=\"completed\" AND db_path IS NOT NULL ORDER BY id DESC LIMIT 1"); $r = (new App\Services\BackupService())->restore($b, false, true); echo json_encode($r + ["backup" => $b["uuid"], "status_after" => App\Core\DB::scalar("SELECT status FROM backups WHERE id = ?", [$b["id"]])]);' "$SITE" > "$EVIDENCE/backup-restore.json"
+# backup restoration end-to-end: FULL restore (files + database together) of the latest
+# backup, exactly as Backup Manager does, then re-check integrity and version consistency
+php -r 'chdir($argv[1]); require "app/bootstrap.php"; $b = App\Core\DB::one("SELECT * FROM backups WHERE status=\"completed\" AND db_path IS NOT NULL AND files_path IS NOT NULL ORDER BY id DESC LIMIT 1"); $r = (new App\Services\BackupService())->restore($b, true, true, App\Services\UpdateService::ALLOWLIST); echo json_encode($r + ["backup" => $b["uuid"], "backup_app_version" => $b["app_version"], "status_after" => App\Core\DB::scalar("SELECT status FROM backups WHERE id = ?", [$b["id"]])]);' "$SITE" > "$EVIDENCE/backup-restore.json"
 check $([ "$(jq -r .status_after "$EVIDENCE/backup-restore.json")" = completed ] && echo 1 || echo 0) "Encrypted backup restored; backup record still consistent" "$(cat "$EVIDENCE/backup-restore.json")"
+check $([ "$(tr -d '[:space:]' < "$SITE/VERSION")" = "$(jq -r .backup_app_version "$EVIDENCE/backup-restore.json")" ] && echo 1 || echo 0) "Restored files match the backup's application version" "VERSION=$(tr -d '[:space:]' < "$SITE/VERSION")"
 CLI integrity > "$EVIDENCE/db-integrity-after-restore.json"
 check $([ "$(jq -r .ok "$EVIDENCE/db-integrity-after-restore.json")" = true ] && echo 1 || echo 0) "Database integrity after backup restore" "$(jq -c '{orphans, pending: .migrations.pending, counts}' "$EVIDENCE/db-integrity-after-restore.json")"
 

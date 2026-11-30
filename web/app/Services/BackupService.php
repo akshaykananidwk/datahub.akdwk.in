@@ -137,6 +137,10 @@ final class BackupService
                 throw new \RuntimeException('Backup archive is corrupt');
             }
             $count = 0;
+            $inBackup = [];
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $inBackup[(string)$zip->getNameIndex($i)] = true;
+            }
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $name = (string)$zip->getNameIndex($i);
                 if (str_ends_with($name, '/') || !UpdateService::safeRelPath($name) || str_starts_with($name, 'storage/')) {
@@ -151,6 +155,21 @@ final class BackupService
                 $count++;
             }
             $zip->close();
+            if ($onlyPaths !== null) {
+                // point-in-time restore: application files that did not exist when the backup
+                // was taken (e.g. added by a later release) are removed. Protected paths are never touched.
+                $removed = 0;
+                $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS));
+                foreach ($it as $f) {
+                    $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($this->root) + 1));
+                    if ($f->isFile() && !isset($inBackup[$rel]) && UpdateService::matchesAny($rel, $onlyPaths)
+                        && !UpdateService::matchesAny($rel, UpdateService::PROTECTED) && !str_starts_with($rel, 'storage/')
+                        && !str_ends_with($rel, '.akdh-new') && @unlink($f->getPathname())) {
+                        $removed++;
+                    }
+                }
+                $report['files_removed'] = $removed;
+            }
             if ($zipFile !== $this->root . '/' . $backup['files_path']) {
                 @unlink($zipFile);
             }

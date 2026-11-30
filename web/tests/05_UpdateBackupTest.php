@@ -64,7 +64,10 @@ T::test('full encrypted backup and database restore', function () {
     eq('completed', DB::scalar('SELECT status FROM backups WHERE id = ?', [$b['id']]), 'backup record survives its own restore');
     ok((int)DB::scalar('SELECT size_bytes FROM backups WHERE id = ?', [$b['id']]) > 0);
     file_put_contents("$site/app/helpers.php", '<?php // corrupted');
+    file_put_contents("$site/database/migrations/0097_added_later.php", "<?php return [];\n");
     $svc->restore($b, true, false, UpdateService::ALLOWLIST);
+    ok(!is_file("$site/database/migrations/0097_added_later.php"), 'file newer than the backup removed (point-in-time restore)');
+    eq('user data', file_get_contents("$site/storage/user-upload.txt"), 'storage untouched by file restore');
     ok(str_contains((string)file_get_contents("$site/app/helpers.php"), 'function e('), 'files restored');
     eq('PROTECTED-CONFIG', (require "$site/config/config.php")['marker']);
 });
