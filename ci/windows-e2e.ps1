@@ -64,9 +64,9 @@ function StopAgents { AgentProcs | Stop-Process -Force -ErrorAction SilentlyCont
 # The web server must be started in THIS step: GitHub's Windows runner terminates
 # processes created by a step when that step ends.
 $phpLog = Join-Path $Evidence "php-server.log"
-$server = Start-Process php -ArgumentList '-S', '127.0.0.1:8099', '-t', 'public', 'public/index.php' -WorkingDirectory $WebDir -RedirectStandardError $phpLog -RedirectStandardOutput (Join-Path $Evidence "php-server-out.log") -PassThru
+$phpProc = Start-Process php -ArgumentList '-S', '127.0.0.1:8099', '-t', 'public', 'public/index.php' -WorkingDirectory $WebDir -RedirectStandardError $phpLog -RedirectStandardOutput (Join-Path $Evidence "php-server-out.log") -PassThru
 $up = WaitFor { try { (Invoke-WebRequest "$Server/health" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } catch { $false } } 30 1
-Check "Website running on this Windows runner (/health 200)" $up "pid $($server.Id)"
+Check "Website running on this Windows runner (/health 200)" $up "pid $($phpProc.Id)"
 
 $os = Get-CimInstance Win32_OperatingSystem
 Check "Runner operating system recorded" $true ("{0} build {1}" -f $os.Caption, $os.BuildNumber)
