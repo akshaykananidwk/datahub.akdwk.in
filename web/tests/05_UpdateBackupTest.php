@@ -138,6 +138,8 @@ T::test('failed health check triggers automatic rollback of files and database',
     eq(trim((string)file_get_contents(AKDH_ROOT . '/VERSION')), trim((string)file_get_contents("$site/VERSION")), 'version restored');
     eq(0, (int)DB::scalar('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = "update_test_marker"'), 'migration rolled back');
     eq(0, (int)DB::scalar('SELECT COUNT(*) FROM migrations WHERE version = "0099"'));
+    ok(!is_file("$site/database/migrations/0099_update_test_marker.php"), 'file added by failed release removed');
+    ok(!is_file("$site/app/ReleaseMarker.php"), 'new app file removed');
     $rb = json_decode((string)$h['rollback_details'], true);
     ok(($rb['files_restored'] ?? 0) > 50);
     ok(!is_file("$site/storage/maintenance.flag"));

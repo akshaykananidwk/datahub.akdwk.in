@@ -1,0 +1,131 @@
+name: Production verification
+# Heavy end-to-end verification. Runs when .github/verification/trigger (or ci/**) changes, or manually.
+on:
+  push:
+    paths: ['.github/verification/**', 'ci/**', '.github/workflows/verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: write   # web-update job publishes (and then deletes) temporary test releases
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-e2e:
+    name: Windows install / pair / process / self-update / rollback / uninstall
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: desktop/requirements*.txt }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: 'pdo_mysql, mbstring, sodium, curl, zip, fileinfo, intl, openssl' }
+      - uses: shogo82148/actions-setup-mysql@v1
+        with: { mysql-version: '8.0', root-password: root }
+      - name: Python deps + Inno Setup
+        working-directory: desktop
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt pyinstaller
+          choco install innosetup -y --no-progress
+      - name: Ephemeral TEST signing key (exists only on this runner)
+        working-directory: desktop
+        run: python tools/gen_keypair.py --out "$env:RUNNER_TEMP\ci_test_key.pem" | Out-Null
+      - name: Build v1.0.0 (agent + updater + installer)
+        working-directory: desktop
+        run: |
+          ./build/build.ps1 -SkipTests -SigningKeyFile "$env:RUNNER_TEMP\ci_test_key.pem"
+          Copy-Item dist\installer "$env:RUNNER_TEMP\v100" -Recurse
+      - name: Build v1.0.1 (update target)
+        working-directory: desktop
+        run: |
+          (Get-Content akdatahub_agent\version.py) -replace '__version__ = "1.0.0"', '__version__ = "1.0.1"' | Set-Content akdatahub_agent\version.py
+          ./build/build.ps1 -SkipTests -SigningKeyFile "$env:RUNNER_TEMP\ci_test_key.pem"
+          Copy-Item dist\installer "$env:RUNNER_TEMP\v101" -Recurse
+          git checkout -- akdatahub_agent/version.py
+      - name: Build deliberately failing installer (rollback test)
+        run: python -m PyInstaller --onefile --noconsole --distpath "$env:RUNNER_TEMP\fail" --workpath "$env:RUNNER_TEMP\failwork" --specpath "$env:RUNNER_TEMP" ci\fail_installer.py
+      - name: Install website + start server
+        run: |
+          mysql -uroot -proot -h127.0.0.1 -e "CREATE DATABASE akdh_win CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+          php web/bin/install.php --db-host=127.0.0.1 --db-name=akdh_win --db-user=root --db-pass=root --admin-email=ci@example.com --admin-password=CiAdminPass123 --url=http://127.0.0.1:8099 --demo=1500
+          Start-Process php -ArgumentList '-S','127.0.0.1:8099','-t','public','public/index.php' -WorkingDirectory web -RedirectStandardOutput "$env:RUNNER_TEMP\php-out.log" -RedirectStandardError "$env:RUNNER_TEMP\php-err.log"
+          Start-Sleep 2
+          (Invoke-WebRequest http://127.0.0.1:8099/health -UseBasicParsing).Content
+      - name: Windows end-to-end checks
+        run: ./ci/windows-e2e.ps1 -WebDir "$pwd\web" -V100Dir "$env:RUNNER_TEMP\v100" -V101Dir "$env:RUNNER_TEMP\v101" -FailInstaller "$env:RUNNER_TEMP\fail\fail_installer.exe" -TestKey "$env:RUNNER_TEMP\ci_test_key.pem" -DesktopDir "$pwd\desktop" -Evidence "$pwd\evidence"
+      - name: Collect server logs
+        if: always()
+        run: |
+          Copy-Item "$env:RUNNER_TEMP\php-err.log" evidence\php-server.log -ErrorAction SilentlyContinue
+          Copy-Item web\storage\logs\* evidence\ -ErrorAction SilentlyContinue
+      - name: Destroy test key
+        if: always()
+        run: Remove-Item -Force "$env:RUNNER_TEMP\ci_test_key.pem" -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: evidence-windows-e2e, path: evidence/ }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test-builds-TEST-KEY
+          path: |
+            ${{ runner.temp }}/v100/*
+            ${{ runner.temp }}/v101/*
+
+  web-update-github:
+    name: Website auto-update via real GitHub Releases (+ rollback)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env: { MYSQL_ROOT_PASSWORD: root }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: 'pdo_mysql, mbstring, sodium, curl, zip, fileinfo, intl' }
+      - name: Run GitHub release round-trip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE: ${{ github.workspace }}/evidence
+        run: bash ci/web-update-github.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: evidence-web-update, path: evidence/ }
+
+  deployment-package:
+    name: Production deployment package
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env: { MYSQL_ROOT_PASSWORD: root }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: 'pdo_mysql, mbstring, sodium, zip' }
+      - name: Build website ZIPs
+        env:
+          AKDH_RELEASE_KEY: ${{ secrets.AKDH_RELEASE_KEY }}
+        run: |
+          mkdir -p package
+          php web/bin/make-release.php --full --out=package
+          if [ -n "$AKDH_RELEASE_KEY" ]; then php web/bin/make-release.php --out=package; else echo "AKDH_RELEASE_KEY not set: signed update package skipped" | tee package/UNSIGNED.txt; fi
+      - name: Database installer (schema SQL from migrations, for hosts without the web installer)
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE akdh_pkg CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+          cp -r web /tmp/pkgsite && rm -f /tmp/pkgsite/config/config.php
+          php /tmp/pkgsite/bin/install.php --db-host=127.0.0.1 --db-name=akdh_pkg --db-user=root --db-pass=root --admin-email=change-me@example.com --admin-password=ChangeMe12345 --url=https://datahub.akdwk.in > /dev/null
+          { echo "-- AK DataHub $(cat web/VERSION) schema (structure only). Prefer the browser installer: https://datahub.akdwk.in/install"; mysqldump -h127.0.0.1 -uroot -proot --no-data --skip-comments akdh_pkg; } > package/akdatahub-schema-$(cat web/VERSION).sql
+          mkdir -p package/docs && cp web/docs/*.md docs/*.md package/docs/ && cp README.md package/
+          (cd package && sha256sum *.zip *.sql > SHA256SUMS-package)
+          ls -la package
+      - uses: actions/upload-artifact@v4
+        with: { name: akdatahub-deployment-package, path: package/ }

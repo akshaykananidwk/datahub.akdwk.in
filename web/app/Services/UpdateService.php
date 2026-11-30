@@ -30,6 +30,8 @@ final class UpdateService
     private ?int $historyId = null;
     private ?bool $hadConfig = null;
     private ?string $configHash = null;
+    /** Files that did not exist before this update (removed again on rollback). */
+    private array $createdFiles = [];
 
     public function __construct(private string $root = AKDH_ROOT, private ?ReleaseSource $source = null)
     {
@@ -246,6 +248,9 @@ final class UpdateService
                     continue;
                 }
                 $dest = $this->root . '/' . $name;
+                if (!file_exists($dest)) {
+                    $this->createdFiles[] = $name;
+                }
                 @mkdir(dirname($dest), 0775, true);
                 $tmp = $dest . '.akdh-new';
                 file_put_contents($tmp, $za->getFromIndex($i));
@@ -308,6 +313,13 @@ final class UpdateService
         try {
             $r = (new BackupService($this->root))->restore($backup, true, $restoreDb, self::ALLOWLIST);
             $details += $r;
+            $removed = 0;
+            foreach ($this->createdFiles as $rel) {
+                if (self::safeRelPath($rel) && self::matchesAny($rel, self::ALLOWLIST) && !self::matchesAny($rel, self::PROTECTED) && @unlink($this->root . '/' . $rel)) {
+                    $removed++;
+                }
+            }
+            $details['new_files_removed'] = $removed;
             $this->step('Restored previous files' . ($restoreDb ? ' and database' : ''), 'ok', json_encode($r));
             $this->clearCaches();
             file_put_contents($this->root . '/storage/worker.restart', (string)time());

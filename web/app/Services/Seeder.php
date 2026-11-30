@@ -118,6 +118,12 @@ final class Seeder
         if (!DB::scalar('SELECT COUNT(*) FROM update_configurations')) {
             DB::insert('update_configurations', ['repo_url' => 'https://github.com/akshaykananidwk/datahub.akdwk.in', 'repo_owner' => 'akshaykananidwk', 'repo_name' => 'datahub.akdwk.in', 'branch' => 'main', 'current_version' => app_version(), 'updated_at' => $now]);
         }
+        // Trust the committed release-signing PUBLIC key (written by tools/setup-signing-keys.sh).
+        $pkFile = AKDH_ROOT . '/database/seeds/release_signing_public_key.txt';
+        $pk = is_file($pkFile) ? trim((string)file_get_contents($pkFile)) : '';
+        if ($pk !== '' && strlen((string)base64_decode($pk, true)) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
+            DB::query('UPDATE update_configurations SET public_key = ? WHERE public_key IS NULL OR public_key = ""', [$pk]);
+        }
         foreach (self::SCHEDULED as [$name, $handler, $interval]) {
             DB::query('INSERT IGNORE INTO scheduled_jobs (name, handler, interval_seconds, is_enabled, next_run_at) VALUES (?,?,?,?,?)', [$name, $handler, $interval, $name === 'scheduled_backup' ? 0 : 1, $now]);
         }

@@ -2,7 +2,7 @@ name: Desktop Agent Build
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     tags: ["agent-v*"]
     paths:
       - "desktop/**"
