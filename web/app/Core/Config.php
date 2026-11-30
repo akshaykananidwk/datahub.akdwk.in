@@ -49,7 +49,13 @@ final class Config
      */
     public static function detectBasePath(array $server): string
     {
-        $dir = rtrim(str_replace('\\', '/', dirname((string)($server['SCRIPT_NAME'] ?? '/index.php'))), '/');
+        $script = str_replace('\\', '/', (string)($server['SCRIPT_NAME'] ?? '/index.php'));
+        // Only trust SCRIPT_NAME when it is the front controller itself. Some SAPIs (e.g. the
+        // PHP 8.2 built-in server) report the request path there instead.
+        if (basename($script) !== 'index.php') {
+            return '';
+        }
+        $dir = rtrim(dirname($script), '/');
         if ($dir === '' || $dir === '.') {
             return '';
         }
