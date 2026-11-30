@@ -15,6 +15,8 @@ from PySide6.QtGui import QAction, QCloseEvent, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
+    QScrollArea,
+    QSizePolicy,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -53,6 +55,8 @@ class Card(QFrame):
     def __init__(self, title: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Card")
+        # never compress a card below its content (text was clipped on Windows at 96 DPI)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.body = QVBoxLayout(self)
         self.body.setContentsMargins(16, 12, 16, 14)
         self.body.setSpacing(6)
@@ -129,7 +133,12 @@ class MainWindow(QMainWindow):
         layout.addWidget(self._build_job_card())
         layout.addWidget(self._build_errors_card(), 1)
         layout.addLayout(self._build_buttons())
-        self.setCentralWidget(root)
+        # small screens scroll instead of squeezing the cards
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(root)
+        self.setCentralWidget(scroll)
         self.version_card.set(__version__)
 
         self.tray: QSystemTrayIcon | None = None

@@ -54,3 +54,23 @@ def test_icon_generation(qapp):
     assert paint_icon(64).width() == 64
     ico = build_ico((16, 32))
     assert ico[:4] == b"\x00\x00\x01\x00" and ico[4] == 2
+
+
+def test_cards_are_not_clipped_at_minimum_window_size(qapp, runtime, tmp_path):
+    """Regression: on Windows the status cards were compressed below their content."""
+    from akdatahub_agent.ui.main_window import MainWindow
+
+    runtime.status.update(job_id=3, job_name="Hotels in Dwarka", job_state="running", job_processed=25, job_total=100)
+    window = MainWindow(runtime, enable_tray=False)
+    window.resize(window.minimumSize())
+    window.show()
+    qapp.processEvents()
+    window.refresh()
+    qapp.processEvents()
+    for card in (window.connection_card, window.device_card, window.version_card, window.worker_card, window.heartbeat_card, window.resources_card):
+        assert card.height() >= card.minimumSizeHint().height(), f"{card} clipped: {card.height()} < {card.minimumSizeHint().height()}"
+    out = os.environ.get("AKDH_UI_SNAPSHOT")
+    if out:
+        window.grab().save(out)
+    window._quitting = True
+    window.close()
