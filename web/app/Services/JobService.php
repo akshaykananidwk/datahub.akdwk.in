@@ -21,12 +21,13 @@ final class JobService
 {
     public const LEASE_SECONDS = 300;
 
-    public const SOURCES = ['WEB', 'DESKTOP', 'CHROME_EXTENSION'];
+    public const SOURCES = ['WEB', 'DESKTOP', 'CHROME_EXTENSION', 'VPS_BROWSER'];
 
     /** $sourceType is decided by the server-side caller, never taken from request input. */
     public static function create(array $in, ?int $userId, int $tenantId = 1, string $sourceType = 'WEB'): array
     {
-        $sourceType = in_array($sourceType, self::SOURCES, true) ? $sourceType : 'WEB';
+        // VPS_BROWSER jobs are created only by VpsService::createJob (no records are staged for them)
+        $sourceType = in_array($sourceType, self::SOURCES, true) && $sourceType !== 'VPS_BROWSER' ? $sourceType : 'WEB';
         $mode = ($in['mode'] ?? 'demo') === 'live' ? 'live' : 'demo';
         $provider = ProviderRegistry::forMode($mode);
         if (!$provider->isConfigured()) {
@@ -204,6 +205,9 @@ final class JobService
         if (!$j) {
             throw new HttpException(404, 'not_found', 'Job not found');
         }
+        if ($j['source_type'] === VpsService::SOURCE) {
+            return VpsService::retry($id);
+        }
         if (!in_array($j['status'], ['failed', 'cancelled', 'completed'], true)) {
             throw new HttpException(409, 'invalid_state', 'Only failed, cancelled or completed jobs can be retried.');
         }
@@ -268,13 +272,13 @@ final class JobService
     {
         return DB::transaction(function () use ($deviceId) {
             if ($deviceId !== null) {
-                $existing = DB::one('SELECT id FROM extraction_jobs WHERE claimed_by_device_id = ? AND status IN ("running","paused","queued") AND deleted_at IS NULL ORDER BY id LIMIT 1', [$deviceId]);
+                $existing = DB::one('SELECT id FROM extraction_jobs WHERE claimed_by_device_id = ? AND status IN ("running","paused","queued") AND source_type <> "VPS_BROWSER" AND deleted_at IS NULL ORDER BY id LIMIT 1', [$deviceId]);
                 if ($existing) {
                     return self::find((int)$existing['id']);
                 }
                 $row = DB::one(
                     'SELECT id FROM extraction_jobs
-                     WHERE status IN ("queued","running") AND execution_target = "agent" AND deleted_at IS NULL AND total_records > 0
+                     WHERE status IN ("queued","running") AND execution_target = "agent" AND source_type <> "VPS_BROWSER" AND deleted_at IS NULL AND total_records > 0
                        AND claimed_by_device_id IS NULL AND (assigned_device_id IS NULL OR assigned_device_id = ?)
                      ORDER BY (assigned_device_id IS NULL), id LIMIT 1 FOR UPDATE SKIP LOCKED',
                     [$deviceId]
@@ -282,7 +286,7 @@ final class JobService
             } else {
                 $row = DB::one(
                     'SELECT id FROM extraction_jobs
-                     WHERE status IN ("queued","running") AND execution_target = "server" AND deleted_at IS NULL AND total_records > 0
+                     WHERE status IN ("queued","running") AND execution_target = "server" AND source_type <> "VPS_BROWSER" AND deleted_at IS NULL AND total_records > 0
                        AND (claimed_at IS NULL OR claimed_at < NOW() - INTERVAL ' . self::LEASE_SECONDS . ' SECOND OR last_activity_at < NOW() - INTERVAL ' . self::LEASE_SECONDS . ' SECOND)
                      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED'
                 );
@@ -429,6 +433,11 @@ final class JobService
     /** Recompute counters from items (source of truth) — progress reflects actual processing. */
     public static function recount(int $jobId): array
     {
+        $src = DB::one('SELECT source_type, total_records, processed_records, failed_records, status FROM extraction_jobs WHERE id = ?', [$jobId]);
+        if ($src && $src['source_type'] === VpsService::SOURCE) {
+            // browser jobs count workflow steps, not items
+            return ['total' => (int)$src['total_records'], 'processed' => (int)$src['processed_records'], 'failed' => (int)$src['failed_records'], 'status' => (string)$src['status']];
+        }
         $c = DB::one('SELECT COUNT(*) total, SUM(status = "done") done, SUM(status = "failed") failed FROM extraction_job_items WHERE job_id = ?', [$jobId]);
         $total = (int)$c['total'];
         $done = (int)$c['done'];
@@ -481,7 +490,7 @@ final class JobService
             [$stale, $stale]
         );
         foreach ($rows as $r) {
-            DB::query('UPDATE extraction_jobs SET claimed_by_device_id = NULL, claimed_at = NULL WHERE id = ?', [$r['id']]);
+            DB::query('UPDATE extraction_jobs SET claimed_by_device_id = NULL, claimed_at = NULL, processed_records = IF(source_type = "VPS_BROWSER", 0, processed_records) WHERE id = ?', [$r['id']]);
             DB::query('UPDATE extraction_job_items SET status = "pending", batch_id = NULL WHERE job_id = ? AND status = "leased"', [$r['id']]);
             self::log((int)$r['id'], 'warning', 'Released from unresponsive device; job returned to queue');
         }

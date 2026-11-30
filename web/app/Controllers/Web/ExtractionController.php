@@ -75,6 +75,9 @@ final class ExtractionController extends Controller
         if (!$job || (int)$job['tenant_id'] !== Auth::tenantId()) {
             throw new HttpException(404, 'not_found', 'Job not found');
         }
+        if ($job['source_type'] === 'VPS_BROWSER') {
+            return Response::redirect('/remote-browser/jobs/' . $uuid);
+        }
         $logs = DB::all('SELECT l.*, d.name device_name FROM extraction_job_logs l LEFT JOIN desktop_devices d ON d.id = l.device_id WHERE l.job_id = ? ORDER BY l.id DESC LIMIT 100', [$job['id']]);
         $failedItems = DB::all('SELECT source_ref, error FROM extraction_job_items WHERE job_id = ? AND status = "failed" ORDER BY seq LIMIT 50', [$job['id']]);
         $ext = DB::one('SELECT x.*, d.name device_name, d.uuid device_uuid, d.browser, d.extension_version ext_version FROM chrome_extension_jobs x JOIN chrome_extension_devices d ON d.id = x.device_id WHERE x.job_id = ?', [$job['id']]);

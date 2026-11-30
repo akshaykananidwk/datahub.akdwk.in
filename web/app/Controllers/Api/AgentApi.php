@@ -69,6 +69,9 @@ final class AgentApi
 
     public function next(Request $req): Response
     {
+        if (($this->device()['device_type'] ?? 'desktop') === 'vps') {
+            throw new HttpException(403, 'wrong_device_type', 'VPS browser workers use /vps/jobs/next.');
+        }
         $job = JobService::claimNext((int)$this->device()['id']);
         if (!$job) {
             return Response::ok(['job' => null]);

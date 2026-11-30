@@ -14,7 +14,7 @@ final class Seeder
         'Extraction' => ['extraction.view' => 'View extraction jobs', 'extraction.create' => 'Create extraction jobs', 'extraction.manage' => 'Pause/resume/cancel/retry jobs', 'mock.manage' => 'Manage Mock Data Engine'],
         'Data' => ['data.view' => 'View business records', 'data.delete' => 'Delete business records', 'data.export' => 'Export records', 'exports.view' => 'View export history'],
         'Catalog' => ['categories.manage' => 'Manage categories', 'locations.manage' => 'Manage locations'],
-        'Devices' => ['devices.view' => 'View desktop agents', 'devices.manage' => 'Pair/revoke/command desktop agents', 'extension.manage' => 'Manage Chrome extension installations'],
+        'Devices' => ['devices.view' => 'View desktop agents', 'devices.manage' => 'Pair/revoke/command desktop agents', 'extension.manage' => 'Manage Chrome extension installations', 'vps.view' => 'View VPS browsers and browser jobs', 'vps.manage' => 'Run browser jobs and control VPS workers'],
         'System' => ['api.manage' => 'Manage API settings', 'updates.manage' => 'Manage updates', 'backups.manage' => 'Manage backups', 'logs.view' => 'View system logs', 'settings.manage' => 'Manage system settings', 'notifications.view' => 'View notifications', 'docs.view' => 'View documentation'],
         'Access' => ['users.manage' => 'Manage users', 'roles.manage' => 'Manage roles & permissions'],
     ];
@@ -22,8 +22,8 @@ final class Seeder
     public const ROLES = [
         'super_admin' => ['Super Admin', 'Full unrestricted access', '*'],
         'admin' => ['Administrator', 'Manage the platform except roles', ['!roles.manage']],
-        'operator' => ['Operator', 'Run extractions and work with data', ['dashboard.view', 'analytics.view', 'progress.view', 'extraction.view', 'extraction.create', 'extraction.manage', 'data.view', 'data.export', 'exports.view', 'devices.view', 'notifications.view', 'docs.view']],
-        'viewer' => ['Viewer', 'Read-only access', ['dashboard.view', 'analytics.view', 'progress.view', 'extraction.view', 'data.view', 'exports.view', 'devices.view', 'notifications.view', 'docs.view']],
+        'operator' => ['Operator', 'Run extractions and work with data', ['dashboard.view', 'analytics.view', 'progress.view', 'extraction.view', 'extraction.create', 'extraction.manage', 'data.view', 'data.export', 'exports.view', 'devices.view', 'vps.view', 'notifications.view', 'docs.view']],
+        'viewer' => ['Viewer', 'Read-only access', ['dashboard.view', 'analytics.view', 'progress.view', 'extraction.view', 'data.view', 'exports.view', 'devices.view', 'vps.view', 'notifications.view', 'docs.view']],
     ];
 
     public const CATEGORIES = [
@@ -62,6 +62,7 @@ final class Seeder
         ['cleanup_expired_exports', 'cleanup_expired_exports', 3600],
         ['prune_telemetry', 'prune_telemetry', 3600],
         ['scheduled_backup', 'scheduled_backup', 86400],
+        ['prune_screenshots', 'prune_screenshots', 3600],
     ];
 
     public function run(): void

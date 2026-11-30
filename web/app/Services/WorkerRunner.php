@@ -146,7 +146,8 @@ final class WorkerRunner
     {
         return match ($handler) {
             'device_status_sweep' => DeviceService::sweep(),
-            'release_stale_jobs' => JobService::releaseStale(),
+            'release_stale_jobs' => JobService::releaseStale() + VpsService::sweepTimeouts(),
+            'prune_screenshots' => VpsService::pruneScreenshots(),
             'cleanup_expired_exports' => ExportService::cleanupExpired(),
             'prune_telemetry' => DB::query('DELETE FROM device_heartbeats WHERE created_at < NOW() - INTERVAL 7 DAY')->rowCount()
                 + DB::query('DELETE FROM device_nonces WHERE created_at < NOW() - INTERVAL 1 HOUR')->rowCount()

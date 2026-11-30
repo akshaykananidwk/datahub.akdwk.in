@@ -20,16 +20,17 @@ final class DeviceService
     public const COMMANDS = ['restart_worker', 'pause_worker', 'resume_worker', 'disconnect', 'check_update'];
 
     /** @return array{code:string, expires_at:string} plain code shown once */
-    public static function createPairingCode(?int $userId, int $tenantId = 1): array
+    public static function createPairingCode(?int $userId, int $tenantId = 1, string $deviceType = 'desktop'): array
     {
+        $deviceType = $deviceType === 'vps' ? 'vps' : 'desktop';
         $raw = '';
         for ($i = 0; $i < 8; $i++) {
             $raw .= self::ALPHABET[random_int(0, strlen(self::ALPHABET) - 1)];
         }
         $exp = date('Y-m-d H:i:s', time() + self::CODE_TTL);
-        DB::insert('device_pairing_codes', ['tenant_id' => $tenantId, 'code_hash' => Crypto::hash($raw), 'code_hint' => substr($raw, -4), 'created_by' => $userId, 'expires_at' => $exp, 'created_at' => date('Y-m-d H:i:s')]);
-        Audit::log('device.pairing_code_created', 'pairing_code', substr($raw, -4));
-        return ['code' => substr($raw, 0, 4) . '-' . substr($raw, 4), 'expires_at' => $exp, 'ttl' => self::CODE_TTL];
+        DB::insert('device_pairing_codes', ['tenant_id' => $tenantId, 'device_type' => $deviceType, 'code_hash' => Crypto::hash($raw), 'code_hint' => substr($raw, -4), 'created_by' => $userId, 'expires_at' => $exp, 'created_at' => date('Y-m-d H:i:s')]);
+        Audit::log('device.pairing_code_created', 'pairing_code', substr($raw, -4), ['type' => $deviceType]);
+        return ['code' => substr($raw, 0, 4) . '-' . substr($raw, 4), 'expires_at' => $exp, 'ttl' => self::CODE_TTL, 'device_type' => $deviceType];
     }
 
     public static function normalizeCode(string $code): string
@@ -54,13 +55,15 @@ final class DeviceService
             if (strtotime((string)$pc['expires_at']) < time()) {
                 throw new HttpException(401, 'code_expired', 'This pairing code has expired. Generate a new one.');
             }
-            $name = mb_substr(trim((string)($in['device_name'] ?? '')), 0, 120) ?: mb_substr(trim((string)($in['hostname'] ?? 'Desktop Agent')), 0, 120);
+            $type = ($pc['device_type'] ?? 'desktop') === 'vps' ? 'vps' : 'desktop';
+            $label = $type === 'vps' ? 'VPS Browser' : 'Desktop Agent';
+            $name = mb_substr(trim((string)($in['device_name'] ?? '')), 0, 120) ?: mb_substr(trim((string)($in['hostname'] ?? $label)), 0, 120);
             $secret = base64_encode(random_bytes(32));
             $now = date('Y-m-d H:i:s');
             $uuid = Uuid::v4();
             $fp = (string)($in['machine_fingerprint'] ?? '');
             $deviceId = DB::insert('desktop_devices', [
-                'uuid' => $uuid, 'tenant_id' => (int)$pc['tenant_id'], 'name' => $name ?: 'Desktop Agent',
+                'uuid' => $uuid, 'tenant_id' => (int)$pc['tenant_id'], 'device_type' => $type, 'name' => $name ?: $label,
                 'hostname' => mb_substr((string)($in['hostname'] ?? ''), 0, 120) ?: null, 'os' => mb_substr((string)($in['os'] ?? ''), 0, 160) ?: null,
                 'agent_version' => mb_substr((string)($in['agent_version'] ?? ''), 0, 30) ?: null,
                 'machine_fingerprint' => preg_match('/^[0-9a-f]{64}$/', $fp) ? $fp : null,
@@ -70,8 +73,8 @@ final class DeviceService
             DB::update('device_pairing_codes', ['used_at' => $now, 'used_by_device_id' => $deviceId], 'id = :id', ['id' => $pc['id']]);
             $tokens = self::issueTokens($deviceId);
             Audit::log('device.paired', 'device', $uuid, ['name' => $name, 'ip' => $ip], $pc['created_by'] ? (int)$pc['created_by'] : null, $deviceId);
-            Notifier::send(null, 'success', 'Desktop agent connected: ' . $name, 'A new device was paired successfully.', '/devices');
-            return array_merge(['device_id' => $uuid], $tokens, [
+            Notifier::send(null, 'success', $label . ' connected: ' . $name, 'A new device was paired successfully.', $type === 'vps' ? '/vps' : '/devices');
+            return array_merge(['device_id' => $uuid, 'device_type' => $type], $tokens, [
                 'signing_secret' => $secret,
                 'heartbeat_interval' => (int)Settings::get('devices.heartbeat_interval', 30),
                 'server_time' => time(),
@@ -124,6 +127,7 @@ final class DeviceService
         $jobId = isset($in['current_job_id']) && is_numeric($in['current_job_id']) ? (int)$in['current_job_id'] : null;
         $now = date('Y-m-d H:i:s');
         $wasOffline = $device['status'] !== 'online';
+        $isVps = ($device['device_type'] ?? 'desktop') === 'vps';
         DB::update('desktop_devices', [
             'status' => 'online', 'worker_status' => $ws, 'cpu_percent' => $num($in['cpu_percent'] ?? null, 100), 'ram_percent' => $num($in['ram_percent'] ?? null, 100),
             'ram_used_mb' => is_numeric($in['ram_used_mb'] ?? null) ? (int)$in['ram_used_mb'] : null, 'current_job_id' => $jobId,
@@ -131,7 +135,12 @@ final class DeviceService
             'agent_version' => mb_substr((string)($in['agent_version'] ?? $device['agent_version']), 0, 30),
             'last_error' => isset($in['last_error']) && $in['last_error'] !== null ? mb_substr((string)$in['last_error'], 0, 500) : null,
             'last_heartbeat_at' => $now, 'updated_at' => $now,
-        ], 'id = :id', ['id' => $device['id']]);
+        ] + ($isVps ? [
+            'disk_percent' => $num($in['disk_percent'] ?? null, 100),
+            'meta' => json_encode(VpsService::telemetry($in), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'hostname' => mb_substr((string)($in['vps']['hostname'] ?? $device['hostname'] ?? ''), 0, 120) ?: null,
+            'os' => mb_substr((string)($in['vps']['os'] ?? $device['os'] ?? ''), 0, 160) ?: null,
+        ] : []), 'id = :id', ['id' => $device['id']]);
         DB::insert('device_heartbeats', [
             'device_id' => $device['id'], 'worker_status' => $ws, 'cpu_percent' => $num($in['cpu_percent'] ?? null, 100), 'ram_percent' => $num($in['ram_percent'] ?? null, 100),
             'ram_used_mb' => is_numeric($in['ram_used_mb'] ?? null) ? (int)$in['ram_used_mb'] : null, 'current_job_id' => $jobId, 'agent_version' => mb_substr((string)($in['agent_version'] ?? ''), 0, 30), 'created_at' => $now,
@@ -148,7 +157,7 @@ final class DeviceService
             'next_heartbeat_seconds' => (int)Settings::get('devices.heartbeat_interval', 30),
             'device_name' => (string)DB::scalar('SELECT name FROM desktop_devices WHERE id = ?', [$device['id']]),
             'commands' => array_map(fn($c) => ['id' => (int)$c['id'], 'type' => $c['type'], 'payload' => json_decode((string)($c['payload'] ?? '{}'), true) ?: new \stdClass()], $cmds),
-        ];
+        ] + ($isVps ? ['config' => VpsService::config()] : []);
     }
 
     public static function ackCommand(array $device, int $cmdId, string $status, ?string $message): void
@@ -161,12 +170,13 @@ final class DeviceService
 
     public static function queueCommand(int $deviceId, string $type, array $payload, ?int $userId): int
     {
-        if (!in_array($type, self::COMMANDS, true)) {
-            throw new HttpException(422, 'invalid_command', 'Unsupported command');
-        }
-        $dev = DB::one('SELECT uuid, status FROM desktop_devices WHERE id = ? AND deleted_at IS NULL', [$deviceId]);
+        $dev = DB::one('SELECT uuid, status, device_type FROM desktop_devices WHERE id = ? AND deleted_at IS NULL', [$deviceId]);
         if (!$dev || $dev['status'] === 'revoked') {
             throw new HttpException(409, 'device_unavailable', 'Device is revoked or removed');
+        }
+        // strict per-type allowlist: commands are operation names, never shell
+        if (!in_array($type, $dev['device_type'] === 'vps' ? VpsService::COMMANDS : self::COMMANDS, true)) {
+            throw new HttpException(422, 'invalid_command', 'Unsupported command');
         }
         $id = DB::insert('device_commands', ['device_id' => $deviceId, 'type' => $type, 'payload' => json_encode($payload ?: new \stdClass()), 'status' => 'pending', 'created_by' => $userId, 'created_at' => date('Y-m-d H:i:s')]);
         Audit::log('device.command', 'device', $dev['uuid'], ['type' => $type]);
@@ -189,6 +199,7 @@ final class DeviceService
                 DB::query('UPDATE extraction_job_items SET status = "pending", batch_id = NULL WHERE job_id = ? AND status = "leased"', [$jid]);
                 JobService::log((int)$jid, 'warning', 'Device revoked; job returned to queue');
             }
+            VpsService::onRevoke($deviceId);
         });
         Audit::log('device.revoked', 'device', $dev['uuid']);
     }

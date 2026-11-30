@@ -211,7 +211,7 @@ final class AdminController extends Controller
     public const DOCS = [
         'index' => 'Overview', 'user-guide' => 'User Guide', 'api' => 'REST API', 'agent-protocol' => 'Desktop Agent Protocol',
         'security' => 'Security', 'deployment' => 'Deployment', 'backup' => 'Backup & Restore', 'updates' => 'Auto Update',
-        'chrome-extension' => 'Chrome Extension', 'extension-api' => 'Extension API',
+        'chrome-extension' => 'Chrome Extension', 'extension-api' => 'Extension API', 'vps-browser' => 'VPS Remote Browser',
     ];
 
     public function docs(Request $req, string $page = 'index'): Response

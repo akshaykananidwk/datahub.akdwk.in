@@ -17,7 +17,7 @@ use App\Core\Uuid;
 final class BackupService
 {
     /** Directories/files never included in file backups (large or regenerable). */
-    private const EXCLUDE = ['storage/backups', 'storage/exports', 'storage/updates', 'storage/tmp', 'storage/cache', '.git', 'node_modules'];
+    private const EXCLUDE = ['storage/backups', 'storage/exports', 'storage/updates', 'storage/tmp', 'storage/cache', 'storage/screenshots', '.git', 'node_modules'];
 
     public function __construct(private string $root = AKDH_ROOT)
     {

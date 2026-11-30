@@ -28,7 +28,7 @@ final class DeviceController extends Controller
         $t = Auth::tenantId();
         $newCode = $_SESSION['_pair_code'] ?? null;
         unset($_SESSION['_pair_code']); // plain code is shown exactly once
-        $devices = DB::all('SELECT d.*, j.name current_job_name, j.uuid current_job_uuid, (SELECT COUNT(*) FROM extraction_jobs x WHERE x.claimed_by_device_id = d.id OR x.assigned_device_id = d.id) job_count FROM desktop_devices d LEFT JOIN extraction_jobs j ON j.id = d.current_job_id WHERE d.tenant_id = ? AND d.deleted_at IS NULL ORDER BY FIELD(d.status, "online", "offline", "revoked"), d.name', [$t]);
+        $devices = DB::all('SELECT d.*, j.name current_job_name, j.uuid current_job_uuid, (SELECT COUNT(*) FROM extraction_jobs x WHERE x.claimed_by_device_id = d.id OR x.assigned_device_id = d.id) job_count FROM desktop_devices d LEFT JOIN extraction_jobs j ON j.id = d.current_job_id WHERE d.tenant_id = ? AND d.device_type = "desktop" AND d.deleted_at IS NULL ORDER BY FIELD(d.status, "online", "offline", "revoked"), d.name', [$t]);
         return $this->render('pages/devices', [
             'devices' => array_map([DeviceService::class, 'present'], $devices),
             'codes' => DB::all('SELECT code_hint, expires_at, used_at, created_at FROM device_pairing_codes WHERE tenant_id = ? ORDER BY id DESC LIMIT 5', [$t]),
@@ -40,6 +40,9 @@ final class DeviceController extends Controller
     public function show(Request $req, string $uuid): Response
     {
         $d = $this->device($uuid);
+        if (($d['device_type'] ?? 'desktop') === 'vps') {
+            return Response::redirect('/vps/' . $uuid);
+        }
         return $this->render('pages/device_show', [
             'd' => DeviceService::present($d),
             'jobs' => DB::all('SELECT uuid, name, status, processed_records, total_records, created_at FROM extraction_jobs WHERE (claimed_by_device_id = ? OR assigned_device_id = ?) AND deleted_at IS NULL ORDER BY id DESC LIMIT 20', [$d['id'], $d['id']]),

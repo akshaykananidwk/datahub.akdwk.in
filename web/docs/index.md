@@ -20,6 +20,7 @@ Everything works **without any third-party API key**. The internal **Mock Data E
 - [Deployment](/docs/deployment) — hosting, cron, workers, HTTPS
 - [Backup & Restore](/docs/backup)
 - [Auto Update](/docs/updates) — signed GitHub releases, rollback
+- [VPS Remote Browser](/docs/vps-browser) — Google Chrome on your own VPS, controlled from the website
 
 ## Architecture
 

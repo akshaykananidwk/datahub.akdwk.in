@@ -5,6 +5,8 @@ use App\Controllers\Api\AgentApi;
 use App\Controllers\Api\AuthApi;
 use App\Controllers\Api\CoreApi;
 use App\Controllers\Api\ExtensionApi;
+use App\Controllers\Api\VpsApi;
+use App\Controllers\Web\VpsController;
 use App\Controllers\Web\ExtensionController;
 use App\Controllers\Web\AdminController;
 use App\Controllers\Web\AuthController;
@@ -100,6 +102,18 @@ return static function (Router $r): void {
         $r->get('/extensions', [ExtensionController::class, 'admin'], ['perm:extension.manage']);
         $r->post('/extensions/versions', [ExtensionController::class, 'saveVersion'], ['perm:extension.manage']);
         $r->post('/extensions/{uuid}/{action}', [ExtensionController::class, 'deviceAction'], ['perm:extension.manage']);
+        // VPS Remote Browser (docs/VPS_PROTOCOL.md)
+        $r->get('/vps', [VpsController::class, 'index'], ['perm:vps.view']);
+        $r->post('/vps/pairing-code', [VpsController::class, 'pairingCode'], ['perm:vps.manage']);
+        $r->post('/vps/settings', [VpsController::class, 'saveSettings'], ['perm:vps.manage']);
+        $r->get('/vps/{uuid}', [VpsController::class, 'show'], ['perm:vps.view']);
+        $r->post('/vps/{uuid}/{action}', [VpsController::class, 'action'], ['perm:vps.manage']);
+        $r->get('/remote-browser', [VpsController::class, 'extraction'], ['perm:vps.view']);
+        $r->post('/remote-browser', [VpsController::class, 'createJob'], ['perm:vps.manage']);
+        $r->get('/remote-browser/jobs/{uuid}', [VpsController::class, 'job'], ['perm:vps.view']);
+        $r->get('/remote-browser/jobs/{uuid}/status', [VpsController::class, 'jobStatus'], ['perm:vps.view']);
+        $r->post('/remote-browser/jobs/{uuid}/{action}', [VpsController::class, 'jobAction'], ['perm:vps.manage']);
+        $r->get('/remote-browser/screenshots/{uuid}', [VpsController::class, 'screenshot'], ['perm:vps.view']);
         $r->get('/docs', [AdminController::class, 'docs'], ['perm:docs.view']);
         $r->get('/docs/{page}', [AdminController::class, 'docs'], ['perm:docs.view']);
     });
@@ -146,6 +160,14 @@ return static function (Router $r): void {
         $r->post('/agent/jobs/{id}/fail', [AgentApi::class, 'fail'], ['device']);
         $r->post('/agent/jobs/{id}/log', [AgentApi::class, 'log'], ['device']);
         $r->get('/agent/updates/latest', [AgentApi::class, 'latestUpdate'], ['device']);
+
+        // VPS browser worker (signed requests, device type "vps")
+        $r->post('/vps/jobs/next', [VpsApi::class, 'next'], ['device']);
+        $r->get('/vps/config', [VpsApi::class, 'config'], ['device']);
+        $r->post('/vps/jobs/{id}/progress', [VpsApi::class, 'progress'], ['device']);
+        $r->post('/vps/jobs/{id}/screenshot', [VpsApi::class, 'screenshot'], ['device']);
+        $r->post('/vps/jobs/{id}/complete', [VpsApi::class, 'complete'], ['device']);
+        $r->post('/vps/jobs/{id}/fail', [VpsApi::class, 'fail'], ['device']);
 
         // Chrome extension (docs/EXTENSION_API.md)
         $r->post('/extension/auth/login', [ExtensionApi::class, 'login'], ['throttle:ext_login,30,300']);
