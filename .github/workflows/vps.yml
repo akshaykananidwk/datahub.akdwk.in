@@ -22,9 +22,9 @@ jobs:
       - name: Python venv + pinned requirements
         run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
       - name: pytest (signing, allowlist, API client, workflows, worker E2E with mock site, commands, root refusal)
-        run: .venv/bin/python -m pytest -q tests 2>&1 | tee pytest.log
+        run: set -o pipefail; .venv/bin/python -m pytest -q -rs tests 2>&1 | tee pytest.log
       - name: shellcheck
-        run: shellcheck -x scripts/*.sh
+        run: shellcheck -x -P scripts scripts/*.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: vps-worker-tests, path: vps/pytest.log }
