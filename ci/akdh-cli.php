@@ -60,6 +60,38 @@ $out = match ($cmd) {
         $j['records_by_source'] = DB::all('SELECT source_type, data_type, COUNT(*) c FROM business_records WHERE job_id = ? GROUP BY source_type, data_type', [$j['id']]);
         return $j;
     })(),
+    // ---- VPS Remote Browser ----
+    'vps-pair-code' => DeviceService::createPairingCode($admin, 1, 'vps'),
+    'vps-settings' => (function () use ($a) {
+        foreach ($a as $kv) { [$k, $v] = explode('=', $kv, 2); App\Core\Settings::set('vps.' . $k, str_replace('\\n', "\n", $v)); }
+        return App\Services\VpsService::config();
+    })(),
+    'vps-device' => (function () use ($a) {
+        $d = DB::one('SELECT id, uuid, name, device_type, status, worker_status, agent_version, last_heartbeat_at, hostname, os, cpu_percent, ram_percent, disk_percent, uptime_seconds, last_error, meta FROM desktop_devices WHERE device_type = "vps" AND deleted_at IS NULL' . (isset($a[0]) ? ' AND name = ?' : '') . ' ORDER BY id DESC LIMIT 1', isset($a[0]) ? [$a[0]] : []);
+        if (!$d) { return ['missing' => true]; }
+        $d['meta'] = json_decode((string)$d['meta'], true);
+        $d['heartbeat_age'] = $d['last_heartbeat_at'] ? time() - strtotime($d['last_heartbeat_at']) : null;
+        return $d;
+    })(),
+    'vps-job' => (function () use ($a, $admin) {
+        $d = DB::one('SELECT uuid FROM desktop_devices WHERE device_type = "vps" AND deleted_at IS NULL AND status <> "revoked" ORDER BY id DESC LIMIT 1');
+        $j = App\Services\VpsService::createJob(['device_id' => $d['uuid'] ?? '', 'workflow' => $a[0] ?? 'open_url', 'command' => $a[1] ?? '', 'allow_duplicate' => true], $admin);
+        return ['id' => (int)$j['id'], 'uuid' => $j['uuid'], 'url' => $j['browser']['start_url']];
+    })(),
+    'vps-job-status' => (function () use ($a) {
+        $j = App\Services\VpsService::find((int)($a[0] ?? 0));
+        if (!$j) { return ['missing' => true]; }
+        return ['id' => (int)$j['id'], 'uuid' => $j['uuid'], 'status' => $j['status'], 'source_type' => $j['source_type'], 'progress' => $j['progress'], 'attempts' => (int)$j['attempts'],
+            'error' => $j['error_message'], 'current_step' => $j['browser']['current_step'] ?? null, 'browser_session_id' => $j['browser']['browser_session_id'] ?? null, 'result' => $j['browser']['result'] ?? null,
+            'screenshots' => DB::all('SELECT uuid, step, mime, size_bytes, width, height, path, sha256 FROM browser_screenshots WHERE job_id = ? ORDER BY id', [$j['id']]),
+            'logs' => DB::column('SELECT CONCAT(created_at, " [", level, "] ", message) FROM extraction_job_logs WHERE job_id = ? ORDER BY id', [$j['id']])];
+    })(),
+    'vps-command' => (function () use ($a, $admin) {
+        $d = DB::one('SELECT id FROM desktop_devices WHERE device_type = "vps" AND deleted_at IS NULL ORDER BY id DESC LIMIT 1');
+        return ['id' => DeviceService::queueCommand((int)$d['id'], $a[0] ?? '', [], $admin)];
+    })(),
+    'pause-job' => JobService::pause((int)($a[0] ?? 0))['status'],
+    'resume-job' => JobService::resume((int)($a[0] ?? 0))['status'],
     'integrity' => (function () {
         $out = ['tables' => [], 'orphans' => [], 'ok' => true];
         foreach (DB::column('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"') as $t) {
