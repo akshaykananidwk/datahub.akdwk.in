@@ -1,0 +1,39 @@
+{
+    "extension_jobs": [
+        {
+            "uuid": "87f7c873-fc69-4d20-8e54-b2bfd5001350",
+            "status": "completed",
+            "source_type": "CHROME_EXTENSION",
+            "provider": "mock",
+            "total_records": 20,
+            "processed_records": 20
+        },
+        {
+            "uuid": "6ebbc73e-d092-4bb1-88bc-ca747bf84fc3",
+            "status": "cancelled",
+            "source_type": "CHROME_EXTENSION",
+            "provider": "mock",
+            "total_records": 452,
+            "processed_records": 0
+        }
+    ],
+    "records_by_source": [
+        {
+            "source_type": "CHROME_EXTENSION",
+            "data_type": "DEMO",
+            "c": 20
+        }
+    ],
+    "devices": [
+        {
+            "name": "E2E Chromium",
+            "browser": "Chrome",
+            "browser_version": "153.0.0.0",
+            "os": "Windows 11",
+            "extension_version": "1.0.0",
+            "status": "active"
+        }
+    ],
+    "live_records": 0,
+    "ok": true
+}

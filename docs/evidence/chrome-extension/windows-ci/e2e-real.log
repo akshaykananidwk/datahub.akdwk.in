@@ -1,0 +1,19 @@
+extension bgpjoldcndhdbpccaehdndghaapkbhcn → http://127.0.0.1:8097
+  ✓ server set to http://127.0.0.1:8097
+  ✓ stub Maps tab 1480885178
+  ✓ logged in, connected
+  ✓ detected keyword="hotels" location="dwarka" coords=22.24420, 68.96850 · zoom 13
+  ✓ category Hotels
+  ✓ job 1 87f7c873-fc69-4d20-8e54-b2bfd5001350 created (DEMO)
+    (cli evidence job1_created.json)
+  ✓ job 1 reached 100% (completed)
+    (cli evidence job1_completed.json)
+  ✓ job 2 6ebbc73e-d092-4bb1-88bc-ca747bf84fc3 created
+  ✓ job 2 paused at 0%
+    (cli evidence job2_paused.json)
+  ✓ job 2 resumed (queued)
+  ✓ job 2 stopped at 0%
+    (cli evidence job2_cancelled.json)
+  ✓ logged out
+
+real-backend E2E passed in 22.0s — evidence in D:\a\datahub.akdwk.in\datahub.akdwk.in\evidence-extension
