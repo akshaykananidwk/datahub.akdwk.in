@@ -1,0 +1,54 @@
+name: VPS Remote Browser
+on:
+  push:
+    paths: ['vps/**', 'web/**', 'ci/vps-e2e.sh', 'ci/akdh-cli.php', '.github/workflows/vps.yml']
+  pull_request:
+    paths: ['vps/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  worker-tests:
+    name: Worker tests (real Google Chrome) + shellcheck
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: vps } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Google Chrome Stable
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck xvfb
+          google-chrome --version || { wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb; }
+          google-chrome --version
+      - name: Python venv + pinned requirements
+        run: python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+      - name: pytest (signing, allowlist, API client, workflows, worker E2E with mock site, commands, root refusal)
+        run: .venv/bin/python -m pytest -q tests 2>&1 | tee pytest.log
+      - name: shellcheck
+        run: shellcheck -x scripts/*.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: vps-worker-tests, path: vps/pytest.log }
+
+  real-e2e:
+    name: Real install + website E2E (Ubuntu 24.04, systemd)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'pdo_mysql, mbstring, sodium, curl, zip, fileinfo, intl, openssl, gd' }
+      - uses: shogo82148/actions-setup-mysql@v1
+        with: { mysql-version: '8.0', root-password: root }
+      - name: Remove pre-installed Chrome so the installer installs Google Chrome Stable itself
+        run: sudo apt-get remove -y -qq google-chrome-stable || true
+      - name: Website + install-vps.sh + pairing + jobs + screenshots + restart + outage + revocation
+        env: { DB_PASS: root, EVIDENCE: '${{ github.workspace }}/evidence-vps', MAPS_REQUIRED: '1' }
+        run: sudo -E env "PATH=$PATH" bash ci/vps-e2e.sh
+      - name: systemd unit state
+        if: always()
+        run: |
+          systemctl status akdh-vps-worker --no-pager || true
+          sudo journalctl -u akdh-vps-worker --no-pager -n 200 > evidence-vps/journal.log || true
+          sudo chmod -R a+rX evidence-vps || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: vps-e2e-evidence, path: evidence-vps/ }

@@ -70,3 +70,22 @@ Only page metadata and the search context parsed **from the URL** are reported. 
 A job whose VPS stops reporting for `jobs.stale_after` seconds is released back to the queue (never marked completed). A VPS that comes back online re-claims its unfinished job first.
 
 Errors: as AGENT_PROTOCOL (`not_claimed` 409, `invalid_url` 422, `device_revoked` 403, `wrong_device_type` 403 when a desktop agent calls `/vps/*`).
+
+## 3. Signed automatic worker updates
+The worker never installs code itself. It does not own `/opt/akdh-vps`, and it never runs as root.
+
+1. An administrator builds and signs a release with the website's release key (the same Ed25519 key as website updates):
+   `AKDH_RELEASE_KEY=… php web/bin/make-vps-worker-release.php` → `akdh-vps-worker-X.Y.Z.zip` + `{version, sha256, signature}`.
+   The signature covers `"akdh-vps-worker\n<version>\n<sha256 of the zip>"`.
+2. The release is published in **VPS Browser Manager → VPS worker release** (`updates.manage` permission). The website **verifies the signature** against the trusted public key in Update Manager and refuses anything else (`bad_signature`, `no_public_key`).
+3. The heartbeat `config` carries `"worker_release": {version, download_url, sha256, signature}` and `"auto_update_worker": bool`.
+4. When the advertised version is newer and the worker is idle (or on the allowlisted `update_worker` command), the worker writes `/var/lib/akdh-vps/update-worker.request`.
+5. A **root** helper runs `update-worker.sh --from-request`, triggered by the systemd path unit `akdh-vps-worker-update.path` (cron when systemd is absent). The helper:
+   - reads the request with `O_NOFOLLOW`, validates it strictly and consumes it;
+   - downloads the archive (https only; plain http only for localhost) and checks the sha256;
+   - **verifies the Ed25519 signature** with the public key pinned at install time in root-owned `/opt/akdh-vps/release_public_key` (`install-vps.sh --release-key`);
+   - checks that the archive version equals the signed version;
+   - installs, import-checks the new package, **rolls back** if it fails, and restarts the worker.
+6. The result is written with `O_EXCL|O_NOFOLLOW` to `/var/lib/akdh-vps/update-worker.result`. The worker does not retry a release (same signature) that failed. Root-helper logs go to root-owned `/var/log/akdh-vps-system/`.
+
+A compromised worker or website can therefore make the VPS install only releases signed with the offline release key.

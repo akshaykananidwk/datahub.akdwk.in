@@ -61,4 +61,13 @@ $online = count(array_filter($servers, fn($s) => $s['status'] === 'online'));
     <td><a class="btn btn-sm btn-light" href="<?= url('/vps/' . $d['uuid']) ?>"><i class="bi bi-chevron-right"></i></a></td></tr>
   <?php endforeach; ?></tbody></table></div><?php endif; ?>
 </div>
+<?php if (can('updates.manage')): ?><div class="card mb-3"><div class="card-header">VPS worker release <span class="small text-muted fw-normal">signed automatic update channel</span></div><div class="card-body">
+  <?php if ($release): ?><p class="small mb-2">Published: <strong><?= e($release['version']) ?></strong> · <span class="mono"><?= e(substr($release['sha256'], 0, 16)) ?>…</span> · <?= e($release['published_at'] ?? '') ?>. Workers with an older version install it when idle<?= $config['auto_update_worker'] ? '' : ' (automatic update is OFF — use “Update worker” on a VPS)' ?>.</p>
+  <?php else: ?><p class="small text-muted mb-2">No worker release published. Releases are Ed25519-signed (<code>php bin/make-vps-worker-release.php</code>); the website and each VPS verify the signature before anything is installed.</p><?php endif; ?>
+  <details><summary class="small fw-semibold">Publish a worker release</summary><form class="row g-2 mt-1" method="post" action="<?= url('/vps/worker-release') ?>"><?= csrf_field() ?>
+    <div class="col-sm-3"><input class="form-control form-control-sm" name="version" placeholder="1.0.1" required></div><div class="col-sm-9"><input class="form-control form-control-sm" name="download_url" placeholder="https://github.com/…/akdh-vps-worker-1.0.1.zip" required></div>
+    <div class="col-12"><input class="form-control form-control-sm mono" name="sha256" placeholder="sha256 (hex)" required></div><div class="col-12"><input class="form-control form-control-sm mono" name="signature" placeholder="Ed25519 signature (base64)" required></div>
+    <div class="col-12"><label class="form-check small"><input class="form-check-input" type="checkbox" name="auto_update_worker" value="1"<?= $config['auto_update_worker'] ? ' checked' : '' ?>> Install automatically on idle workers</label></div>
+    <div class="col-12"><button class="btn btn-sm btn-primary">Verify &amp; publish</button></div></form></details>
+</div></div><?php endif; ?>
 <?= View::partial('pages/_browser_jobs', ['jobs' => $jobs, 'title' => 'Recent browser jobs']) ?>

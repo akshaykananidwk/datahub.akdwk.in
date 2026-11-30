@@ -106,6 +106,7 @@ return static function (Router $r): void {
         $r->get('/vps', [VpsController::class, 'index'], ['perm:vps.view']);
         $r->post('/vps/pairing-code', [VpsController::class, 'pairingCode'], ['perm:vps.manage']);
         $r->post('/vps/settings', [VpsController::class, 'saveSettings'], ['perm:vps.manage']);
+        $r->post('/vps/worker-release', [VpsController::class, 'publishRelease'], ['perm:updates.manage']);
         $r->get('/vps/{uuid}', [VpsController::class, 'show'], ['perm:vps.view']);
         $r->post('/vps/{uuid}/{action}', [VpsController::class, 'action'], ['perm:vps.manage']);
         $r->get('/remote-browser', [VpsController::class, 'extraction'], ['perm:vps.view']);

@@ -454,3 +454,29 @@ T::test('screenshot retention prunes old files and rows', function () {
     ok(!is_file(AKDH_ROOT . '/storage/screenshots/' . $s['path']));
     eq(0, (int)DB::scalar('SELECT COUNT(*) FROM browser_screenshots WHERE id = ?', [$s['id']]));
 });
+
+T::suite('VPS browser: signed worker releases');
+T::test('website verifies the Ed25519 signature before advertising a worker release', function () {
+    $kp = sodium_crypto_sign_keypair();
+    $pkBefore = DB::scalar('SELECT public_key FROM update_configurations ORDER BY id LIMIT 1');
+    DB::query('UPDATE update_configurations SET public_key = NULL');
+    $sha = hash('sha256', 'zip-bytes');
+    $sig = base64_encode(sodium_crypto_sign_detached(VpsService::releaseMessage('1.0.1', $sha), sodium_crypto_sign_secretkey($kp)));
+    $in = ['version' => '1.0.1', 'download_url' => 'https://github.com/x/akdh-vps-worker-1.0.1.zip', 'sha256' => $sha, 'signature' => $sig];
+    throws(fn() => VpsService::publishWorkerRelease($in), 'no_public_key');
+    DB::query('UPDATE update_configurations SET public_key = ?', [base64_encode(sodium_crypto_sign_publickey($kp))]);
+    $forged = base64_encode(sodium_crypto_sign_detached(VpsService::releaseMessage('1.0.1', $sha), sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair())));
+    throws(fn() => VpsService::publishWorkerRelease(['signature' => $forged] + $in), 'bad_signature');
+    throws(fn() => VpsService::publishWorkerRelease(['sha256' => hash('sha256', 'other')] + $in), 'bad_signature', 'signature binds the sha256');
+    throws(fn() => VpsService::publishWorkerRelease(['version' => '1.0.2'] + $in), 'bad_signature', 'signature binds the version');
+    throws(fn() => VpsService::publishWorkerRelease(['download_url' => 'http://evil.com/x.zip'] + $in), 'Validation');
+    eq(null, VpsService::workerRelease());
+    $r = VpsService::publishWorkerRelease($in);
+    eq('1.0.1', $r['version']);
+    $cfg = $GLOBALS['VPS1']->call('POST', '/devices/heartbeat', ['worker_status' => 'idle'])['json']['data']['config'];
+    eq(['version' => '1.0.1', 'download_url' => $in['download_url'], 'sha256' => $sha, 'signature' => $sig], array_diff_key($cfg['worker_release'], ['published_at' => 1]));
+    eq(true, $cfg['auto_update_worker']);
+    ok(in_array('update_worker', VpsService::COMMANDS, true));
+    Settings::set('vps.worker_release', '');
+    DB::query('UPDATE update_configurations SET public_key = ?', [$pkBefore]);
+});

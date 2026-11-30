@@ -23,7 +23,7 @@ final class VpsService
     public const SOURCE = 'VPS_BROWSER';
 
     /** Strict allowlist of worker operations. Never shell. */
-    public const COMMANDS = ['start_worker', 'stop_worker', 'restart_worker', 'restart_browser', 'health_check', 'update_browser', 'disconnect'];
+    public const COMMANDS = ['start_worker', 'stop_worker', 'restart_worker', 'restart_browser', 'health_check', 'update_browser', 'update_worker', 'disconnect'];
 
     public const WORKFLOWS = [
         'google_maps_search' => ['label' => 'Open Google Maps search', 'steps' => ['launch', 'navigate', 'wait_load', 'screenshot', 'context', 'finish']],
@@ -88,7 +88,57 @@ final class VpsService
             'auto_restart' => Settings::bool('vps.auto_restart', true),
             'auto_update_browser' => Settings::bool('vps.auto_update_browser', false),
             'allowed_domains' => self::allowedDomains(),
+            'auto_update_worker' => Settings::bool('vps.auto_update_worker', true),
+            // signed worker release; the VPS root helper verifies the Ed25519 signature against the
+            // public key pinned at install time before installing anything
+            'worker_release' => self::workerRelease(),
         ];
+    }
+
+    // ---------------------------------------------------------------- signed worker releases
+
+    public static function releaseMessage(string $version, string $sha256): string
+    {
+        return "akdh-vps-worker\n$version\n$sha256";
+    }
+
+    public static function workerRelease(): ?array
+    {
+        $r = json_decode((string)Settings::get('vps.worker_release', ''), true);
+        return is_array($r) && isset($r['version'], $r['download_url'], $r['sha256'], $r['signature']) ? array_intersect_key($r, array_flip(['version', 'download_url', 'sha256', 'signature', 'published_at'])) : null;
+    }
+
+    /** Publish a worker release. The signature must verify against the site's trusted release key. */
+    public static function publishWorkerRelease(array $in): array
+    {
+        $v = trim((string)($in['version'] ?? ''));
+        $url = trim((string)($in['download_url'] ?? ''));
+        $sha = strtolower(trim((string)($in['sha256'] ?? '')));
+        $sig = trim((string)($in['signature'] ?? ''));
+        if (!preg_match('/^\d{1,3}\.\d{1,3}\.\d{1,4}$/', $v)) {
+            throw HttpException::validation(['version' => 'Use a version like 1.2.0']);
+        }
+        if (!preg_match('#^https://[^\s]{4,490}$#', $url) && !preg_match('#^http://(127\.0\.0\.1|localhost)(:\d+)?/#', $url)) {
+            throw HttpException::validation(['download_url' => 'Must be an https:// URL']);
+        }
+        if (!preg_match('/^[0-9a-f]{64}$/', $sha)) {
+            throw HttpException::validation(['sha256' => 'Must be 64 hex characters']);
+        }
+        $raw = base64_decode($sig, true);
+        if ($raw === false || strlen($raw) !== SODIUM_CRYPTO_SIGN_BYTES) {
+            throw HttpException::validation(['signature' => 'Must be a base64 Ed25519 signature']);
+        }
+        $pk = base64_decode((string)DB::scalar('SELECT public_key FROM update_configurations ORDER BY id LIMIT 1'), true);
+        if (!$pk || strlen($pk) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
+            throw new HttpException(422, 'no_public_key', 'Set the release signing public key in Update Manager first.');
+        }
+        if (!sodium_crypto_sign_verify_detached($raw, self::releaseMessage($v, $sha), $pk)) {
+            throw new HttpException(422, 'bad_signature', 'Signature does not verify against the trusted release key.');
+        }
+        $rel = ['version' => $v, 'download_url' => $url, 'sha256' => $sha, 'signature' => $sig, 'published_at' => date('c')];
+        Settings::set('vps.worker_release', json_encode($rel, JSON_UNESCAPED_SLASHES));
+        Audit::log('vps.worker_release_published', 'vps_worker', $v, ['sha256' => $sha]);
+        return $rel;
     }
 
     // ---------------------------------------------------------------- telemetry

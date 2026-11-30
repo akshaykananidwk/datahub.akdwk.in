@@ -55,6 +55,7 @@ Controls on the detail page:
 | **Restart browser** | Closes Chrome and starts a fresh browser |
 | **Health check** | The worker checks Chrome, Playwright, disk and connectivity, then reports the result in the command list |
 | **Update browser** | Requests a Chrome update. A root-owned helper on the VPS runs `update-worker.sh --browser-only` |
+| **Update worker** | Installs the published signed worker release now |
 | **Disconnect** | The worker stops and deletes its credentials. Pair again to reconnect |
 | **Revoke** | Invalidates the VPS tokens immediately on the website. Queued browser jobs for that VPS are failed |
 
@@ -93,6 +94,21 @@ Reliability rules:
 - **Offline.** If the VPS stops sending heartbeats, its job is returned to the queue. **An offline job is never marked completed.** When the VPS reconnects, it first re-claims its unfinished job.
 - **Duplicate jobs.** An identical active job on the same VPS is refused.
 - **Domain policy.** The URL is checked against the allowed domains on the server before the job is queued. The worker checks again after each navigation, and the server fails the job if the browser leaves the allowed domains.
+
+## Worker updates (signed)
+
+- **Chrome:** **Update browser** upgrades Google Chrome Stable from Google's signed apt repository.
+- **Worker:** worker releases are Ed25519-signed with your release key:
+  ```bash
+  AKDH_RELEASE_KEY=<base64 secret key> php bin/make-vps-worker-release.php   # prints version, sha256, signature
+  ```
+  Upload the zip (for example to a GitHub release) and publish it under **VPS Browser Manager → VPS worker release**.
+  - The website checks the signature against the release public key set in **Update Manager**.
+  - Idle workers then install the release automatically, or when you press **Update worker** on a VPS.
+  - On the VPS a root helper verifies the signature again, against the key pinned at install time, before installing.
+  - If the new version fails to start, the helper rolls back.
+
+  Unsigned or tampered packages are never installed. Details: `docs/VPS_PROTOCOL.md` §3.
 
 ## Screenshots
 

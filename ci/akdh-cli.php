@@ -90,6 +90,13 @@ $out = match ($cmd) {
         $d = DB::one('SELECT id FROM desktop_devices WHERE device_type = "vps" AND deleted_at IS NULL ORDER BY id DESC LIMIT 1');
         return ['id' => DeviceService::queueCommand((int)$d['id'], $a[0] ?? '', [], $admin)];
     })(),
+    'vps-publish-release' => (function () use ($a) {
+        try {
+            return App\Services\VpsService::publishWorkerRelease(['version' => $a[0] ?? '', 'download_url' => $a[1] ?? '', 'sha256' => $a[2] ?? '', 'signature' => $a[3] ?? '']);
+        } catch (App\Core\HttpException $e) {
+            return ['error' => $e->errorCode, 'message' => $e->getMessage()];
+        }
+    })(),
     'pause-job' => JobService::pause((int)($a[0] ?? 0))['status'],
     'resume-job' => JobService::resume((int)($a[0] ?? 0))['status'],
     'integrity' => (function () {

@@ -65,6 +65,7 @@ final class VpsController extends Controller
             'servers' => $this->vpsList(),
             'jobs' => $this->recentJobs(null, 10),
             'config' => VpsService::config(),
+            'release' => VpsService::workerRelease(),
             'retention' => (int)Settings::get('vps.screenshot_retention_days', 30),
             'newCode' => $newCode,
             'siteUrl' => rtrim((string)Config::get('app.url', ''), '/'),
@@ -124,6 +125,16 @@ final class VpsController extends Controller
             }
             Audit::log('vps.settings_saved', 'settings', 'vps', $set);
             flash('success', 'VPS browser settings saved. Workers apply them on their next heartbeat.');
+            return Response::redirect('/vps');
+        }, '/vps');
+    }
+
+    public function publishRelease(Request $req): Response
+    {
+        return $this->form($req, function () use ($req) {
+            $r = VpsService::publishWorkerRelease($req->post);
+            Settings::set('vps.auto_update_worker', !empty($req->post['auto_update_worker']) ? '1' : '0');
+            flash('success', 'VPS worker ' . $r['version'] . ' published. Signature verified; VPS workers verify it again before installing.');
             return Response::redirect('/vps');
         }, '/vps');
     }
