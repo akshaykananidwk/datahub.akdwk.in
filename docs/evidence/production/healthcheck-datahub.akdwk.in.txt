@@ -1,0 +1,25 @@
+✔ GET /health returns 200 {"status":"ok"}  (HTTP 200 {"status":"ok","version":"1.1.0","maintenance":false,"time":"2026-11-30T23:24:32+05:30"})
+✔ Not in maintenance mode
+✔ Version reported  (1.1.0)
+✔ Installer locked (/install → 404)  (HTTP 404)
+✔ Login page 200  (HTTP 200)
+✔ Content-Security-Policy with script-src 'self'  (present)
+✔ X-Content-Type-Options: nosniff
+✔ X-Frame-Options set
+✔ Site served over HTTPS
+✔ Strict-Transport-Security header  (max-age=31536000; includeSubDomains)
+✔ HTTP redirects to HTTPS  (HTTP 301 → https://datahub.akdwk.in/login)
+✔ TLS certificate valid > 14 days  (76 days left)
+✔ Session cookie HttpOnly + SameSite
+✔ Session cookie Secure
+✔ Private path not exposed: /config/config.php  (HTTP 403)
+✔ Private path not exposed: /storage/installed.lock  (HTTP 403)
+✔ Private path not exposed: /storage/logs/  (HTTP 403)
+✔ Private path not exposed: /app/bootstrap.php  (HTTP 403)
+✔ Private path not exposed: /database/migrations/0001_initial_schema.php  (HTTP 403)
+✔ Private path not exposed: /.git/config  (HTTP 403)
+✔ Private path not exposed: /VERSION  (HTTP 403)
+✔ API requires authentication (401)  (HTTP 401)
+✔ Device API rejects unsigned requests  (HTTP 405)
+
+23/23 checks passed against https://datahub.akdwk.in

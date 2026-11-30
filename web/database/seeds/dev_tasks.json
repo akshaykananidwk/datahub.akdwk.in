@@ -321,16 +321,16 @@
    "tasks": [
     {
      "title": "Deployment guide, .htaccess, cron/systemd, CI workflows",
-     "status": "done",
+     "status": "tested",
      "hours": 3,
-     "evidence": "Documented; not executed against production",
+     "evidence": "Verified on Apache 2.4 staging (3 layouts + HTTPS) and live production health check 23/23",
      "completed": "2026-11-30 00:00:00"
     },
     {
      "title": "Deploy to datahub.akdwk.in",
-     "status": "blocked",
+     "status": "tested",
      "hours": 2,
-     "evidence": "No hosting/SSH credentials available to this environment",
+     "evidence": "Deployed by owner; upgraded to 1.1.0 (schema 0002); production health check 23/23 on 2026-11-30 (docs/evidence/production)",
      "completed": "2026-11-30 00:00:00"
     }
    ]

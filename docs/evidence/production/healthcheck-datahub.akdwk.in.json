@@ -1,0 +1,146 @@
+{
+    "target": "https://datahub.akdwk.in",
+    "checked_at": "2026-11-30T17:54:31+00:00",
+    "passed": 23,
+    "total": 23,
+    "checks": [
+        {
+            "name": "GET /health returns 200 {\"status\":\"ok\"}",
+            "ok": true,
+            "detail": "HTTP 200 {\"status\":\"ok\",\"version\":\"1.1.0\",\"maintenance\":false,\"time\":\"2026-11-30T23:24:19+05:30\"}",
+            "critical": true
+        },
+        {
+            "name": "Not in maintenance mode",
+            "ok": true,
+            "detail": "",
+            "critical": false
+        },
+        {
+            "name": "Version reported",
+            "ok": true,
+            "detail": "1.1.0",
+            "critical": false
+        },
+        {
+            "name": "Installer locked (/install \u2192 404)",
+            "ok": true,
+            "detail": "HTTP 404",
+            "critical": true
+        },
+        {
+            "name": "Login page 200",
+            "ok": true,
+            "detail": "HTTP 200",
+            "critical": true
+        },
+        {
+            "name": "Content-Security-Policy with script-src 'self'",
+            "ok": true,
+            "detail": "present",
+            "critical": true
+        },
+        {
+            "name": "X-Content-Type-Options: nosniff",
+            "ok": true,
+            "detail": "",
+            "critical": true
+        },
+        {
+            "name": "X-Frame-Options set",
+            "ok": true,
+            "detail": "",
+            "critical": true
+        },
+        {
+            "name": "Site served over HTTPS",
+            "ok": true,
+            "detail": "",
+            "critical": true
+        },
+        {
+            "name": "Strict-Transport-Security header",
+            "ok": true,
+            "detail": "max-age=31536000; includeSubDomains",
+            "critical": false
+        },
+        {
+            "name": "HTTP redirects to HTTPS",
+            "ok": true,
+            "detail": "HTTP 301 \u2192 https://datahub.akdwk.in/login",
+            "critical": true
+        },
+        {
+            "name": "TLS certificate valid > 14 days",
+            "ok": true,
+            "detail": "76 days left",
+            "critical": true
+        },
+        {
+            "name": "Session cookie HttpOnly + SameSite",
+            "ok": true,
+            "detail": "",
+            "critical": true
+        },
+        {
+            "name": "Session cookie Secure",
+            "ok": true,
+            "detail": "",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /config/config.php",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /storage/installed.lock",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /storage/logs/",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /app/bootstrap.php",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /database/migrations/0001_initial_schema.php",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /.git/config",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "Private path not exposed: /VERSION",
+            "ok": true,
+            "detail": "HTTP 403",
+            "critical": true
+        },
+        {
+            "name": "API requires authentication (401)",
+            "ok": true,
+            "detail": "HTTP 401",
+            "critical": true
+        },
+        {
+            "name": "Device API rejects unsigned requests",
+            "ok": true,
+            "detail": "HTTP 405",
+            "critical": true
+        }
+    ]
+}
