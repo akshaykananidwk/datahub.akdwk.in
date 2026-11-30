@@ -1,0 +1,5 @@
+==> 2026-11-30T20:34:52+00:00 signed worker update to 1.0.1 requested
+==> Downloading http://127.0.0.1:8100/akdh-vps-worker-1.0.1.zip
+==> sha256 verified
+ERROR: Ed25519 signature verification FAILED; nothing installed
+-- No entries --

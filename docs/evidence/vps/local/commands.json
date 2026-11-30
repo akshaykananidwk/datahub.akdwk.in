@@ -1,0 +1,14 @@
+{
+    "id": 1,
+    "type": "health_check",
+    "status": "done",
+    "message": "{\"ok\":true,\"worker\":\"idle\",\"job\":null,\"browser\":\"idle\",\"browser_ok\":true,\"chrome\":\"158.0.8127.88\",\"pw\":\"1.65.2\",\"py\":\"3.13.18\",\"net\":true,\"cpu\":64.4,\"ram\":7.8,\"disk\":19.0,\"restarts\":0,\"up\":30}",
+    "acked_at": "2026-12-01 02:03:15"
+}
+{
+    "id": 2,
+    "type": "restart_browser",
+    "status": "done",
+    "message": "browser restarted (158.0.8127.88)",
+    "acked_at": "2026-12-01 02:03:15"
+}

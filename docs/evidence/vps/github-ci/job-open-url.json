@@ -1,0 +1,50 @@
+{
+    "id": 1,
+    "uuid": "fe90d58d-d128-410d-9b88-73e9868aaf9c",
+    "status": "completed",
+    "source_type": "VPS_BROWSER",
+    "progress": 100,
+    "attempts": 1,
+    "error": null,
+    "current_step": "finish",
+    "browser_session_id": "8fa04c61-3376-498e-9238-bd6b94d5cab2",
+    "result": {
+        "title": "Test Page",
+        "attempt": 1,
+        "load_ms": 60,
+        "final_url": "http://127.0.0.1:8099/index.html",
+        "duration_ms": 2629,
+        "http_status": 200,
+        "screenshots": 1,
+        "search_context": {
+            "query": null,
+            "keyword": null,
+            "latitude": null,
+            "location": null,
+            "longitude": null
+        }
+    },
+    "screenshots": [
+        {
+            "uuid": "4dd86bfc-2f7b-4c2d-a33e-04090c60430c",
+            "step": "screenshot",
+            "mime": "image/jpeg",
+            "size_bytes": 11385,
+            "width": 1366,
+            "height": 768,
+            "path": "fe90d58d-d128-410d-9b88-73e9868aaf9c/4dd86bfc-2f7b-4c2d-a33e-04090c60430c.jpg",
+            "sha256": "dc3fc4c3c50c8f40d81224de3b6aace92b3689d4fa5600ae5cfc1139bcb0505c"
+        }
+    ],
+    "logs": [
+        "2026-12-01 02:04:51 [info] Browser job created for VPS ci-vps",
+        "2026-12-01 02:04:52 [info] Claimed by VPS ci-vps (attempt 1, browser session 8fa04c61-3376-498e-9238-bd6b94d5cab2)",
+        "2026-12-01 02:04:52 [info] [vps] launch: Browser session ready (158.0.8127.88)",
+        "2026-12-01 02:04:52 [info] [vps] navigate: Response 200 after 0.0 s (1 redirect(s))",
+        "2026-12-01 02:04:54 [info] [vps] wait_load: Loaded in 0.1 s, rendered after 2.1 s",
+        "2026-12-01 02:04:54 [info] [vps] Screenshot saved (1366x768, 11 KB)",
+        "2026-12-01 02:04:54 [info] [vps] screenshot: Screenshot 1366x768 image/jpeg (11 KB) uploaded",
+        "2026-12-01 02:04:54 [info] [vps] finish: Session closed",
+        "2026-12-01 02:04:54 [info] Browser job completed: HTTP 200, \"Test Page\" in 60 ms"
+    ]
+}

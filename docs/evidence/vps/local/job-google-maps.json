@@ -1,0 +1,51 @@
+{
+    "id": 2,
+    "uuid": "8c40eacc-cb7a-49f8-aed8-68d4439597d9",
+    "status": "completed",
+    "source_type": "VPS_BROWSER",
+    "progress": 100,
+    "attempts": 1,
+    "error": null,
+    "current_step": "finish",
+    "browser_session_id": "a570e06c-79e6-47b5-b374-5dcae0a934c3",
+    "result": {
+        "final_url": "https://www.google.com/maps/search/hotels+in+dwarka/@22.2257225,68.9904013,14z/data=!3m1!4b1?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+        "http_status": 200,
+        "title": "hotels in dwarka - Google Maps",
+        "load_ms": 461,
+        "duration_ms": 6317,
+        "search_context": {
+            "query": "hotels in dwarka",
+            "keyword": "hotels",
+            "location": "dwarka",
+            "latitude": 22.2257225,
+            "longitude": 68.9904013
+        },
+        "screenshots": 1,
+        "attempt": 1
+    },
+    "screenshots": [
+        {
+            "uuid": "e44d8377-f13f-40f5-9eb2-57c28e3f2544",
+            "step": "screenshot",
+            "mime": "image/jpeg",
+            "size_bytes": 130373,
+            "width": 1366,
+            "height": 768,
+            "path": "8c40eacc-cb7a-49f8-aed8-68d4439597d9/e44d8377-f13f-40f5-9eb2-57c28e3f2544.jpg",
+            "sha256": "80b780d2f36a1c509e7fdaf4dc26fd9f987fba129c1ad735aea3c326e3b4a444"
+        }
+    ],
+    "logs": [
+        "2026-12-01 02:02:59 [info] Browser job created for VPS ci-vps",
+        "2026-12-01 02:03:03 [info] Claimed by VPS ci-vps (attempt 1, browser session a570e06c-79e6-47b5-b374-5dcae0a934c3)",
+        "2026-12-01 02:03:03 [info] [vps] launch: Browser session ready (158.0.8127.88)",
+        "2026-12-01 02:03:03 [info] [vps] navigate: Response 200 after 0.1 s",
+        "2026-12-01 02:03:09 [info] [vps] wait_load: Loaded in 0.5 s, rendered after 6.1 s",
+        "2026-12-01 02:03:09 [info] [vps] Screenshot saved (1366x768, 127 KB)",
+        "2026-12-01 02:03:09 [info] [vps] screenshot: Screenshot 1366x768 image/jpeg (127 KB) uploaded",
+        "2026-12-01 02:03:09 [info] [vps] context: Search context: hotels in dwarka",
+        "2026-12-01 02:03:09 [info] [vps] finish: Session closed",
+        "2026-12-01 02:03:09 [info] Browser job completed: HTTP 200, \"hotels in dwarka - Google Maps\" in 461 ms"
+    ]
+}

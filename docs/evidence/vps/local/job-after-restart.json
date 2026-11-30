@@ -1,0 +1,52 @@
+{
+    "id": 3,
+    "uuid": "5e6baba3-a56d-403a-b3fc-0887e8264e96",
+    "status": "completed",
+    "source_type": "VPS_BROWSER",
+    "progress": 100,
+    "attempts": 1,
+    "error": null,
+    "current_step": "finish",
+    "browser_session_id": "216e791e-d8e1-453e-b8c3-317116d97226",
+    "result": {
+        "final_url": "http://127.0.0.1:8099/slowload?ms=15000",
+        "http_status": 200,
+        "title": "Slow Load",
+        "load_ms": 15086,
+        "duration_ms": 39378,
+        "search_context": {
+            "query": null,
+            "keyword": null,
+            "location": null,
+            "latitude": null,
+            "longitude": null
+        },
+        "screenshots": 1,
+        "attempt": 1
+    },
+    "screenshots": [
+        {
+            "uuid": "02c56b85-bcc4-4b1c-bf3e-8e29e841d536",
+            "step": "screenshot",
+            "mime": "image/jpeg",
+            "size_bytes": 9163,
+            "width": 1366,
+            "height": 768,
+            "path": "5e6baba3-a56d-403a-b3fc-0887e8264e96/02c56b85-bcc4-4b1c-bf3e-8e29e841d536.jpg",
+            "sha256": "35c03ab7788c63314f7549fad1e8a83a563b3c8de762aebc34b26312bddc3d86"
+        }
+    ],
+    "logs": [
+        "2026-12-01 02:03:16 [info] Browser job created for VPS ci-vps",
+        "2026-12-01 02:03:19 [info] Claimed by VPS ci-vps (attempt 1, browser session 216e791e-d8e1-453e-b8c3-317116d97226)",
+        "2026-12-01 02:03:19 [info] [vps] launch: Browser session ready (158.0.8127.88)",
+        "2026-12-01 02:03:20 [info] [vps] navigate: Response 200 after 0.0 s",
+        "2026-12-01 02:03:42 [info] [vps] launch: Browser session ready (158.0.8127.88)",
+        "2026-12-01 02:03:42 [info] [vps] navigate: Response 200 after 0.0 s",
+        "2026-12-01 02:03:59 [info] [vps] wait_load: Loaded in 15.1 s, rendered after 17.1 s",
+        "2026-12-01 02:03:59 [info] [vps] Screenshot saved (1366x768, 9 KB)",
+        "2026-12-01 02:03:59 [info] [vps] screenshot: Screenshot 1366x768 image/jpeg (8 KB) uploaded",
+        "2026-12-01 02:03:59 [info] [vps] finish: Session closed",
+        "2026-12-01 02:03:59 [info] Browser job completed: HTTP 200, \"Slow Load\" in 15086 ms"
+    ]
+}

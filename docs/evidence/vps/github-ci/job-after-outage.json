@@ -1,0 +1,37 @@
+{
+    "id": 4,
+    "uuid": "66d9dd82-71d0-4029-a5e8-224d219758f9",
+    "status": "completed",
+    "source_type": "VPS_BROWSER",
+    "progress": 100,
+    "attempts": 1,
+    "error": null,
+    "current_step": "finish",
+    "browser_session_id": "d1e1792b-c163-4cee-9a28-93c2390c8385",
+    "result": {
+        "title": "Test Page",
+        "attempt": 1,
+        "load_ms": 45,
+        "final_url": "http://127.0.0.1:8099/index.html",
+        "duration_ms": 2167,
+        "http_status": 200,
+        "screenshots": 0,
+        "search_context": {
+            "query": null,
+            "keyword": null,
+            "latitude": null,
+            "location": null,
+            "longitude": null
+        }
+    },
+    "screenshots": [],
+    "logs": [
+        "2026-12-01 02:06:01 [info] Browser job created for VPS ci-vps",
+        "2026-12-01 02:06:56 [info] Claimed by VPS ci-vps (attempt 1, browser session d1e1792b-c163-4cee-9a28-93c2390c8385)",
+        "2026-12-01 02:06:56 [info] [vps] launch: Browser session ready (158.0.8127.88)",
+        "2026-12-01 02:06:56 [info] [vps] navigate: Response 200 after 0.0 s",
+        "2026-12-01 02:06:58 [info] [vps] wait_load: Loaded in 0.0 s, rendered after 2.0 s",
+        "2026-12-01 02:06:58 [info] [vps] finish: Session closed",
+        "2026-12-01 02:06:58 [info] Browser job completed: HTTP 200, \"Test Page\" in 45 ms"
+    ]
+}

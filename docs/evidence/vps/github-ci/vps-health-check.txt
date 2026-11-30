@@ -1,0 +1,9 @@
+  [OK  ] chrome          path=/opt/google/chrome/chrome, version=158.0.8127.88
+  [OK  ] python          version=3.12.3, executable=/opt/akdh-vps/venv/bin/python
+  [OK  ] playwright      version=1.65.2
+  [OK  ] browser_launch  browser_status=idle, browser_version=158.0.8127.88, sandbox=True, headless=True, screenshot_bytes=2727, ms=505
+  [OK  ] service         init=systemd, state=active
+  [OK  ] credentials     device_id=0649e09a-ec35-4642-90f9-a14179991ebe, mode=0o600
+  [OK  ] server          url=http://127.0.0.1:8098, dns_google=True
+  [OK  ] worker          status=idle, updated_seconds_ago=0
+  health: OK

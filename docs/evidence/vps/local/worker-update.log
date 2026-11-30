@@ -1,0 +1,6 @@
+==> 2026-11-30T20:36:01+00:00 signed worker update to 1.0.1 requested
+==> Downloading http://127.0.0.1:8100/akdh-vps-worker-1.0.1.zip
+==> sha256 verified
+==> Ed25519 signature verified against the pinned release key
+==> Installing worker 1.0.1 (was 1.0.0)
+==> Restarting worker

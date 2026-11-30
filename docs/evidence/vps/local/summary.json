@@ -1,0 +1,46 @@
+{
+    "jobs": [
+        {
+            "id": 1,
+            "status": "completed",
+            "source_type": "VPS_BROWSER",
+            "attempts": 1,
+            "processed_records": 5,
+            "total_records": 5,
+            "workflow": "open_url",
+            "http_status": 200
+        },
+        {
+            "id": 2,
+            "status": "completed",
+            "source_type": "VPS_BROWSER",
+            "attempts": 1,
+            "processed_records": 6,
+            "total_records": 6,
+            "workflow": "google_maps_search",
+            "http_status": 200
+        },
+        {
+            "id": 3,
+            "status": "completed",
+            "source_type": "VPS_BROWSER",
+            "attempts": 1,
+            "processed_records": 5,
+            "total_records": 5,
+            "workflow": "open_url",
+            "http_status": 200
+        },
+        {
+            "id": 4,
+            "status": "completed",
+            "source_type": "VPS_BROWSER",
+            "attempts": 1,
+            "processed_records": 4,
+            "total_records": 4,
+            "workflow": "page_check",
+            "http_status": 200
+        }
+    ],
+    "business_records_from_vps": 0,
+    "screenshots": 3
+}
