@@ -51,7 +51,11 @@ publish() { # $1 version, $2 mutate-fn, $3 key-file
   AKDH_RELEASE_KEY=$(cat "$3") php "$ROOT/web/bin/make-release.php" --root="$src" --version="$v" --out="$out" > /dev/null
   gh release create "web-v$v" "$out"/akdatahub-web-$v.zip "$out/SHA256SUMS" "$out/SHA256SUMS.sig" --repo "$GITHUB_REPOSITORY" \
      --target "$GITHUB_SHA" --title "CI update test $v (auto-deleted)" --notes "Automated update verification. Deleted at the end of run $RUN." --latest >/dev/null
-  TAGS+=("web-v$v"); sleep 5
+  TAGS+=("web-v$v")
+  for i in $(seq 1 20); do  # wait until the release is visible through the API
+    [ "$(CLI check-update 2>/dev/null | jq -r .version)" = "$v" ] && return 0; sleep 3
+  done
+  echo "release $v not visible via API after 60s"
 }
 ok_release() { cat > "$1/database/migrations/0090_ci_update_marker.php" <<'EOF'
 <?php return ['CREATE TABLE ci_update_marker (id INT PRIMARY KEY) ENGINE=InnoDB'];

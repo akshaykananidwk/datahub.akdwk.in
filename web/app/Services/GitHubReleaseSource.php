@@ -53,8 +53,21 @@ final class GitHubReleaseSource implements ReleaseSource
     public function latest(): array
     {
         $base = "{$this->apiBase}/repos/{$this->owner}/{$this->repo}";
-        [$st, $rel] = $this->request("$base/releases/latest");
-        if ($st === 404) {
+        // Pick the highest semantic version among published (non-draft, non-prerelease)
+        // web releases. More reliable than /releases/latest, which can lag after publishing.
+        [$st, $list] = $this->request("$base/releases?per_page=50");
+        $rel = null;
+        if ($st === 200 && is_array($list)) {
+            foreach ($list as $r) {
+                if (!empty($r['draft']) || !empty($r['prerelease']) || !preg_match('/^(web-)?v(\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?)$/', (string)($r['tag_name'] ?? ''), $m)) {
+                    continue;
+                }
+                if ($rel === null || version_compare($m[2], (string)preg_replace('/^(web-)?v/i', '', $rel['tag_name']), '>')) {
+                    $rel = $r;
+                }
+            }
+        }
+        if ($rel === null) {
             [$st2, $commit] = $this->request("$base/commits/HEAD");
             return [
                 'version' => null, 'tag' => null, 'commit_sha' => $commit['sha'] ?? null,
@@ -62,9 +75,6 @@ final class GitHubReleaseSource implements ReleaseSource
                 'release_notes' => 'No published release found. Updates are installed only from signed releases.', 'changed_files' => [],
                 'has_assets' => false, 'published_at' => null,
             ];
-        }
-        if ($st !== 200 || !is_array($rel)) {
-            throw new \RuntimeException('Unexpected GitHub response (HTTP ' . $st . ')');
         }
         $this->release = $rel;
         $tag = (string)$rel['tag_name'];
