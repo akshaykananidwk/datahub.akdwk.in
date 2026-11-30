@@ -414,37 +414,37 @@
       "tasks": [
         {
           "title": "Backend: VPS device type, migration 0003, VPS_BROWSER jobs, locking/retry/timeout/offline handling, signed /vps API",
-          "status": "done",
+          "status": "tested",
           "hours": 10,
-          "evidence": "web/tests/09_VpsBrowserTest.php 25 tests; 122/122 PHP tests locally (normal + open_basedir)",
+          "evidence": "GitHub Actions run 46508284802 (VPS Remote Browser: 93 worker tests + real systemd E2E 12/12) + 123/123 PHP tests; docs/VPS_TESTING_REPORT.md",
           "completed": "2026-11-30 00:00:00"
         },
         {
           "title": "Admin: VPS Browser Manager (telemetry, controls, settings, logs) + Remote Browser Extraction + protected screenshots",
-          "status": "done",
+          "status": "tested",
           "hours": 8,
-          "evidence": "web/tests/09_VpsBrowserTest.php (pages, RBAC, screenshot protection)",
+          "evidence": "GitHub Actions run 46508284802 (VPS Remote Browser: 93 worker tests + real systemd E2E 12/12) + 123/123 PHP tests; docs/VPS_TESTING_REPORT.md",
           "completed": "2026-11-30 00:00:00"
         },
         {
-          "title": "VPS worker (Python Playwright + Google Chrome Stable), install/start/stop/health/update scripts, systemd",
-          "status": "in_progress",
+          "title": "VPS worker (Python Playwright + Google Chrome Stable), install/start/stop/health/update scripts, systemd, signed auto-update",
+          "status": "tested",
           "hours": 14,
-          "evidence": "",
-          "completed": null
+          "evidence": "GitHub Actions run 46508284802 (VPS Remote Browser: 93 worker tests + real systemd E2E 12/12) + 123/123 PHP tests; docs/VPS_TESTING_REPORT.md",
+          "completed": "2026-11-30 00:00:00"
         },
         {
           "title": "End-to-end: real Chrome worker against real backend",
-          "status": "pending",
+          "status": "tested",
           "hours": 3,
-          "evidence": "",
-          "completed": null
+          "evidence": "ci/vps-e2e.sh 12/12 on GitHub Actions Ubuntu 24.04 systemd (run 46508284802) and in the dev container; docs/evidence/vps",
+          "completed": "2026-11-30 00:00:00"
         },
         {
           "title": "Acceptance on the owner's actual VPS (install script, pairing, Google Maps workflow, screenshots)",
           "status": "pending",
           "hours": 2,
-          "evidence": "Requires the owner's VPS; not possible from the development container",
+          "evidence": "Requires website 1.2.0 deployed (owner authorization) and the owner's VPS; not started",
           "completed": null
         }
       ]
