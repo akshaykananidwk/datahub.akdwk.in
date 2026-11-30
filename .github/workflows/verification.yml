@@ -49,7 +49,7 @@ jobs:
         run: python -m PyInstaller --onefile --noconsole --distpath "$env:RUNNER_TEMP\fail" --workpath "$env:RUNNER_TEMP\failwork" --specpath "$env:RUNNER_TEMP" ci\fail_installer.py
       - name: Install website + start server
         run: |
-          mysql -uroot -proot -h127.0.0.1 -e "CREATE DATABASE akdh_win CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+          mysql --user=root --password=root --host=127.0.0.1 --protocol=TCP -e "CREATE DATABASE akdh_win CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
           php web/bin/install.php --db-host=127.0.0.1 --db-name=akdh_win --db-user=root --db-pass=root --admin-email=ci@example.com --admin-password=CiAdminPass123 --url=http://127.0.0.1:8099 --demo=1500
           Start-Process php -ArgumentList '-S','127.0.0.1:8099','-t','public','public/index.php' -WorkingDirectory web -RedirectStandardOutput "$env:RUNNER_TEMP\php-out.log" -RedirectStandardError "$env:RUNNER_TEMP\php-err.log"
           Start-Sleep 2
