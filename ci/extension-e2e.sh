@@ -4,6 +4,8 @@
 #   env: DB_PASS (MySQL root password), EVIDENCE (output dir)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# on Windows (Git Bash) give native tools a D:/… style path instead of /d/…
+NATIVE_ROOT="$(cygpath -m "$ROOT" 2>/dev/null || echo "$ROOT")"
 EVIDENCE="${EVIDENCE:-$ROOT/evidence-extension}"; mkdir -p "$EVIDENCE"
 PORT=8097
 cd "$ROOT/web"
@@ -22,7 +24,7 @@ curl -s http://127.0.0.1:$PORT/health | tee "$EVIDENCE/health.json"; echo
 
 cd "$ROOT/extension"
 AKDH_SERVER=http://127.0.0.1:$PORT AKDH_EMAIL=ext-ci@example.com AKDH_PASSWORD=ExtCiPass12345 EVIDENCE="$EVIDENCE" \
-AKDH_CLI="php $ROOT/ci/akdh-cli.php" AKDH_LIMIT1=20 AKDH_LIMIT2=500 AKDH_APP_ROOT="$ROOT/web" \
+AKDH_CLI="php $NATIVE_ROOT/ci/akdh-cli.php" AKDH_LIMIT1=20 AKDH_LIMIT2=500 AKDH_APP_ROOT="$ROOT/web" \
   node tests/e2e/run-real.mjs 2>&1 | tee "$EVIDENCE/e2e-real.log"
 
 # central-database assertions after the browser journey

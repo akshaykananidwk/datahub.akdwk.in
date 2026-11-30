@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
@@ -26,7 +26,7 @@ export function playwright() {
  * @returns {Promise<string>}
  */
 export async function buildTestExtension() {
-  const { build } = await import(path.join(EXT_ROOT, 'build', 'build.mjs'));
+  const { build } = await import(pathToFileURL(path.join(EXT_ROOT, 'build', 'build.mjs')).href); // file:// URL required on Windows
   const r = await build({ test: true, quiet: true });
   return r.dir;
 }
