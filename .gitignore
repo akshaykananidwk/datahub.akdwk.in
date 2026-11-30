@@ -17,3 +17,4 @@ __pycache__/
 desktop/dist/
 desktop/build/work/
 desktop/akdatahub_agent/_embedded_key.py
+web/tests/*.log

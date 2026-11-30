@@ -71,5 +71,7 @@ foreach (T::$fail as $f) {
 }
 if (T::$fail) {
     echo "Server log: $work/server.log\n";
+    @copy("$work/server.log", __DIR__ . '/server.log');
+    foreach (glob(AKDH_ROOT . '/storage/logs/*.log') ?: [] as $l) { @copy($l, __DIR__ . '/' . basename($l)); }
 }
 exit(T::$fail ? 1 : 0);

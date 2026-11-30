@@ -184,9 +184,12 @@ final class FakeAgent
     }
 
     /** Process one claimed job to completion (agent-side normalisation is minimal: server re-normalises). */
+    public ?array $lastNext = null;
+
     public function work(int $maxBatches = 1000): ?array
     {
         $n = $this->call('POST', '/agent/jobs/next');
+        $this->lastNext = $n;
         $job = $n['json']['data']['job'] ?? null;
         if (!$job) {
             return null;

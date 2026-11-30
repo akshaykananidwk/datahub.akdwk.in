@@ -35,4 +35,6 @@ jobs:
         if: always()
         with:
           name: web-test-results
-          path: web/tests/results.json
+          path: |
+            web/tests/results.json
+            web/tests/*.log

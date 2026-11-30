@@ -89,6 +89,7 @@ T::test('agent claims an assigned job, processes all batches, completes; results
     DB::query('UPDATE extraction_jobs SET status = "cancelled" WHERE status IN ("queued","running","paused")');
     $j = JobService::create(['keyword' => 'restaurant', 'limit' => 60, 'device_id' => $a->deviceId], $GLOBALS['ADMIN_ID']);
     $res = $a->work();
+    ok($res !== null, 'no job claimed; /agent/jobs/next → HTTP ' . ($a->lastNext['status'] ?? '?') . ' ' . substr((string)($a->lastNext['body'] ?? ''), 0, 400) . ' | job=' . json_encode(DB::one('SELECT id,status,total_records,assigned_device_id,claimed_by_device_id FROM extraction_jobs WHERE id = ?', [$j['id']])) . ' | device=' . json_encode(DB::one('SELECT id,status FROM desktop_devices WHERE uuid = ?', [$a->deviceId])));
     eq((int)$j['id'], (int)$res['job']['id']);
     eq('completed', $res['complete']['json']['data']['job_status']);
     $f = JobService::find((int)$j['id']);
