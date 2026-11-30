@@ -1,0 +1,12 @@
+# AK DataHub — repository root. Only relevant if the WHOLE repository was uploaded
+# to the web server. The website lives in web/ (document root should be web/public).
+# Everything is routed into web/public; source folders are never served.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(desktop|docs|ci|tools|\.github|\.git)(/|$) - [F,L]
+  RewriteRule ^(README\.md|\.gitignore)$ - [F,L]
+  RewriteRule ^web/(app|bin|config|database|storage|tests|views|docs|dist)(/|$) - [F,L]
+  RewriteCond %{REQUEST_URI} !/web/public/
+  RewriteRule ^(.*)$ web/public/$1 [L]
+</IfModule>

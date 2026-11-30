@@ -36,6 +36,36 @@ final class Config
             self::$items = $defaults;
             self::$installed = false;
         }
+        if ((string)self::$items['app']['base_path'] === '' && PHP_SAPI !== 'cli') {
+            self::$items['app']['base_path'] = self::detectBasePath($_SERVER);
+        }
+    }
+
+    /**
+     * URL prefix of the application when it is not installed at the domain root
+     * (e.g. the files were extracted into a sub-folder). Candidates are the front
+     * controller's directory with /public and /web/public stripped; the longest one
+     * that prefixes the request URI wins.
+     */
+    public static function detectBasePath(array $server): string
+    {
+        $dir = rtrim(str_replace('\\', '/', dirname((string)($server['SCRIPT_NAME'] ?? '/index.php'))), '/');
+        if ($dir === '' || $dir === '.') {
+            return '';
+        }
+        $uri = (string)(parse_url((string)($server['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
+        $candidates = [$dir];
+        foreach (['/public', '/web/public'] as $suffix) {
+            if (str_ends_with($dir, $suffix)) {
+                $candidates[] = substr($dir, 0, -strlen($suffix));
+            }
+        }
+        foreach ($candidates as $c) {
+            if ($c === '' || $uri === $c || str_starts_with($uri, $c . '/')) {
+                return $c;
+            }
+        }
+        return '';
     }
 
     public static function lockFile(): string

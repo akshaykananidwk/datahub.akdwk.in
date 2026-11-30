@@ -24,7 +24,7 @@
   <p class="small text-muted mt-2">At least 10 characters with letters and numbers.</p><button class="btn btn-primary">Continue</button>
 <?php elseif ($step === 4): ?>
   <h2 class="h5 fw-bold">Application configuration</h2>
-  <?php $guess = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'datahub.akdwk.in'); ?>
+  <?php $guess = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'datahub.akdwk.in') . rtrim((string)App\Core\Config::get('app.base_path', ''), '/'); ?>
   <div class="row g-3"><div class="col-md-8"><label class="form-label">Site URL</label><input class="form-control" name="app_url" value="<?= e($app['url'] ?? $guess) ?>" required></div><div class="col-md-4"><label class="form-label">Timezone</label><input class="form-control" name="timezone" value="<?= e($app['timezone'] ?? 'Asia/Kolkata') ?>"></div>
   <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="force_https" id="fh" <?= str_starts_with($guess, 'https') ? 'checked' : '' ?>><label class="form-check-label" for="fh">Force HTTPS</label></div></div>
   <div class="col-md-8"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="generate_demo" id="gd" checked><label class="form-check-label" for="gd">Generate a demo dataset for Testing Mode (Mock Data Engine)</label></div></div><div class="col-md-4"><input class="form-control" type="number" name="demo_count" min="500" max="5000" value="2500"></div></div>
