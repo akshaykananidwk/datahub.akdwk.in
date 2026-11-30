@@ -46,7 +46,8 @@ Date 2026-11-30. Every result below comes from an actual run. Evidence lives in 
 | GitHub Actions `windows-latest` = **Windows Server 2025** build 26100 (same core as Windows 11 24H2) | Chromium 153 (Playwright) | ✅ full real-backend journey |
 | GitHub Actions `ubuntu-latest` | Chromium (Playwright) | ✅ full real-backend journey |
 | This build container (Linux) | Chromium 158 | ✅ real backend + mock backend |
-| **Google Chrome on real Windows 10 / Windows 11 desktops** | Chrome stable | ⏳ **Not tested.** No such machine is reachable from this environment. Chrome 137+ no longer allows command-line extension loading for automation, so this needs a person. Checklist below. |
+| **Google Chrome on a real Windows 11 desktop** (owner's PC, production site datahub.akdwk.in) | Chrome stable, extension 1.0.0 | ✅ **Verified by the owner on 2026-12-01:** job #6 "hotel in dwarka" created from the extension (source "Chrome Extension · Chrome on Windows 11 (v1.0.0)"), processed by the production server worker 23/23, 0 failed, labelled DEMO; duplicates correctly flagged against earlier jobs |
+| Google Chrome on real Windows 10 | Chrome stable | ⏳ not yet tested — same checklist below |
 
 ### Manual checklist for real Windows 10 / 11 PCs (≈10 minutes each)
 1. Download the ZIP from `/extension`, check the SHA-256, extract, open `chrome://extensions` → Developer mode → Load unpacked.
