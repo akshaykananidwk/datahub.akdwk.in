@@ -52,6 +52,31 @@ $out = match ($cmd) {
     })(),
     'table-exists' => ['exists' => (bool)DB::scalar('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [$a[0]])],
     'backups' => DB::all('SELECT uuid, type, reason, status, encrypted, size_bytes, files_path, db_path, created_at FROM backups ORDER BY id'),
+    'integrity' => (function () {
+        $out = ['tables' => [], 'orphans' => [], 'ok' => true];
+        foreach (DB::column('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"') as $t) {
+            DB::assertIdentifier($t);
+            $r = DB::all("CHECK TABLE `$t`");
+            $status = strtolower((string)end($r)['Msg_text']);
+            $out['tables'][$t] = $status;
+            if ($status !== 'ok') { $out['ok'] = false; }
+        }
+        $fks = DB::all('SELECT TABLE_NAME t, COLUMN_NAME c, REFERENCED_TABLE_NAME rt, REFERENCED_COLUMN_NAME rc FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL');
+        foreach ($fks as $fk) {
+            foreach (['t', 'c', 'rt', 'rc'] as $k) { DB::assertIdentifier($fk[$k]); }
+            $n = (int)DB::scalar("SELECT COUNT(*) FROM `{$fk['t']}` x LEFT JOIN `{$fk['rt']}` y ON x.`{$fk['c']}` = y.`{$fk['rc']}` WHERE x.`{$fk['c']}` IS NOT NULL AND y.`{$fk['rc']}` IS NULL");
+            if ($n) { $out['orphans']["{$fk['t']}.{$fk['c']}"] = $n; $out['ok'] = false; }
+        }
+        $out['foreign_keys_checked'] = count($fks);
+        $m = new App\Services\Migrator(AKDH_ROOT . '/database/migrations');
+        $files = array_keys($m->available());
+        $applied = $m->applied();
+        $out['migrations'] = ['applied' => $applied, 'pending' => array_column($m->pending(), 'version'), 'applied_without_file' => array_values(array_diff($applied, $files))];
+        if ($out['migrations']['pending'] || $out['migrations']['applied_without_file']) { $out['ok'] = false; }
+        $out['counts'] = ['users' => (int)DB::scalar('SELECT COUNT(*) FROM users'), 'roles' => (int)DB::scalar('SELECT COUNT(*) FROM roles'), 'categories' => (int)DB::scalar('SELECT COUNT(*) FROM categories'), 'mock_businesses' => (int)DB::scalar('SELECT COUNT(*) FROM mock_businesses'), 'business_records' => (int)DB::scalar('SELECT COUNT(*) FROM business_records'), 'backups_completed' => (int)DB::scalar('SELECT COUNT(*) FROM backups WHERE status = "completed"'), 'backups_incomplete' => (int)DB::scalar('SELECT COUNT(*) FROM backups WHERE status <> "completed"')];
+        if ($out['counts']['users'] < 1 || $out['counts']['categories'] < 20 || $out['counts']['mock_businesses'] < 500 || $out['counts']['backups_incomplete'] > 0) { $out['ok'] = false; }
+        return $out;
+    })(),
     default => (function () use ($cmd) {
         fwrite(STDERR, "Unknown command: $cmd\n");
         exit(2);

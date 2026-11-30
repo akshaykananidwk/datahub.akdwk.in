@@ -171,6 +171,11 @@ Check "Program files removed" (-not (Test-Path "$AppDir\AKDataHubAgent.exe"))
 $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -ErrorAction SilentlyContinue).PSObject.Properties | Where-Object { $_.Value -like "*AKDataHubAgent.exe*" }
 Check "Run key removed by uninstaller" (-not $run)
 
+# ---------------------------------------------------------------- website database integrity after all agent activity
+$int = Invoke-Akdh @("integrity")
+$int | ConvertTo-Json -Depth 6 | Set-Content "$Evidence\db-integrity.json"
+Check "Website database integrity after agent activity" ([bool]$int.ok) ("fks=$($int.foreign_keys_checked) orphans=$(($int.orphans | ConvertTo-Json -Compress)) records=$($int.counts.business_records)")
+
 # ---------------------------------------------------------------- report
 Invoke-Akdh @("heartbeats", $DeviceName) | ConvertTo-Json -Depth 5 | Set-Content "$Evidence\heartbeats.json"
 $Results | ConvertTo-Json -Depth 4 | Set-Content "$Evidence\windows-e2e-results.json"

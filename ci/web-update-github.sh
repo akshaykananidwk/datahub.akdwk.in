@@ -111,6 +111,15 @@ for f in "$SITE"/storage/backups/*/database.sql.enc; do head -c 8 "$f" | grep -q
 check 1 "Backup files carry the AKDHENC1 encrypted header"
 mysql -h127.0.0.1 -uroot -proot akdh_update_ci -e "SELECT from_version,to_version,status,LEFT(error_log,120) err,started_at FROM update_history" > "$EVIDENCE/update_history.txt"
 
+# ---- final database integrity (after success, rollback and refused update)
+CLI integrity > "$EVIDENCE/db-integrity.json"
+check $([ "$(jq -r .ok "$EVIDENCE/db-integrity.json")" = true ] && echo 1 || echo 0) "Final database integrity: CHECK TABLE, foreign keys, migrations, backup records" "$(jq -c '{tables: (.tables|length), fks: .foreign_keys_checked, orphans, pending: .migrations.pending, counts}' "$EVIDENCE/db-integrity.json")"
+# backup restoration end-to-end: restore the latest pre-update backup's database and re-check
+php -r 'chdir($argv[1]); require "app/bootstrap.php"; $b = App\Core\DB::one("SELECT * FROM backups WHERE status=\"completed\" AND db_path IS NOT NULL ORDER BY id DESC LIMIT 1"); $r = (new App\Services\BackupService())->restore($b, false, true); echo json_encode($r + ["backup" => $b["uuid"], "status_after" => App\Core\DB::scalar("SELECT status FROM backups WHERE id = ?", [$b["id"]])]);' "$SITE" > "$EVIDENCE/backup-restore.json"
+check $([ "$(jq -r .status_after "$EVIDENCE/backup-restore.json")" = completed ] && echo 1 || echo 0) "Encrypted backup restored; backup record still consistent" "$(cat "$EVIDENCE/backup-restore.json")"
+CLI integrity > "$EVIDENCE/db-integrity-after-restore.json"
+check $([ "$(jq -r .ok "$EVIDENCE/db-integrity-after-restore.json")" = true ] && echo 1 || echo 0) "Database integrity after backup restore" "$(jq -c '{orphans, pending: .migrations.pending, counts}' "$EVIDENCE/db-integrity-after-restore.json")"
+
 # ---- screenshot of Update Manager
 (cd "$SITE" && php -S 127.0.0.1:8098 -t public public/index.php > "$EVIDENCE/php-server.log" 2>&1 &)
 sleep 1
