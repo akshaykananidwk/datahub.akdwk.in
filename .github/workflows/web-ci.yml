@@ -10,8 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3']
-        repeat: [1, 2, 3]   # repeated runs to surface intermittent failures
+        php: ['8.2', '8.3', '8.4', '8.5']   # 8.5 = production server (curl_close deprecation incident)
+        repeat: [1, 2]      # repeated runs to surface intermittent failures
     name: test (PHP ${{ matrix.php }}, run ${{ matrix.repeat }})
     services:
       mysql:

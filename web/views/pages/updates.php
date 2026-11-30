@@ -1,4 +1,10 @@
 <?php $avail = $info && !empty($info['update_available']); ?>
+<?php if (!empty($pendingMigrations)): ?>
+<div class="alert alert-warning d-flex flex-wrap align-items-center gap-3">
+  <div class="flex-grow-1"><strong><i class="bi bi-database-exclamation me-1"></i>Database update required.</strong> The application files (v<?= e($installed) ?>) are newer than the database. Pending: <span class="mono"><?= e(implode(', ', array_map(fn($m) => $m['version'] . '_' . $m['name'], $pendingMigrations))) ?></span>. An encrypted database backup is taken automatically first; if a migration fails the database is restored.</div>
+  <form method="post" action="<?= url('/updates/migrate') ?>" data-confirm="Run the pending database migrations now?"><?= csrf_field() ?><button class="btn btn-warning" data-loading="Migrating…"><i class="bi bi-play-fill me-1"></i>Run database migrations</button></form>
+</div>
+<?php endif; ?>
 <div class="row g-3 mb-3">
   <div class="col-md-4"><div class="card stat-card"><div class="stat-icon tone-blue"><i class="bi bi-box-seam"></i></div><div><div class="stat-value"><?= e($installed) ?></div><div class="stat-label">Installed version · schema <?= e($migration) ?></div></div></div></div>
   <div class="col-md-4"><div class="card stat-card"><div class="stat-icon tone-<?= $avail ? 'green' : 'slate' ?>"><i class="bi bi-cloud-arrow-down"></i></div><div><div class="stat-value"><?= e($cfg['latest_version'] ?? '—') ?></div><div class="stat-label">Latest release <?= $cfg['last_checked_at'] ? '· checked ' . e(time_ago($cfg['last_checked_at'])) : '' ?></div></div></div></div>

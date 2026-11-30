@@ -61,6 +61,21 @@ try {
         }
     }
 
+    // Code newer than the database (e.g. files uploaded manually): admins are sent to the
+    // Update Manager to apply migrations; everyone else sees the maintenance page.
+    if (!in_array($req->path, ['/login', '/logout', '/health', '/updates', '/updates/migrate', '/privacy'], true) && App\Services\Migrator::hasPendingCached()) {
+        if (!$isApi && Auth::check() && Auth::can('updates.manage')) {
+            flash('warning', 'A database update is required before AK DataHub can be used. Review it below and click "Run database migrations".');
+            Response::redirect('/updates')->send();
+            exit;
+        }
+        $res = $isApi
+            ? Response::error('maintenance', 'AK DataHub is being updated. Please retry shortly.', 503, [], ['Retry-After' => '60'])
+            : Response::html(View::render('errors/maintenance', [], 'layouts/blank'), 503);
+        $res->send();
+        exit;
+    }
+
     $router = new Router();
     (require AKDH_ROOT . '/app/routes.php')($router);
     $res = $router->dispatch($req);

@@ -94,7 +94,6 @@ final class Http
         $raw = (string)curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $hs = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        curl_close($ch);
         $head = substr($raw, 0, $hs);
         $resBody = substr($raw, $hs);
         $resHeaders = [];
@@ -179,7 +178,6 @@ final class FakeAgent
         }
         $raw = (string)curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         return ['status' => $status, 'json' => json_decode($raw, true), 'body' => $raw];
     }
 

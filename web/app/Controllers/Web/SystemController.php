@@ -78,6 +78,7 @@ final class SystemController extends Controller
             'history' => DB::all('SELECT h.*, u.name user_name, b.uuid backup_uuid FROM update_history h LEFT JOIN users u ON u.id = h.started_by LEFT JOIN backups b ON b.id = h.backup_id ORDER BY h.id DESC LIMIT 20'),
             'installed' => app_version(),
             'migration' => (new \App\Services\Migrator())->currentVersion(),
+            'pendingMigrations' => (new \App\Services\Migrator())->pending(),
         ], 'Update Manager');
     }
 
@@ -133,6 +134,31 @@ final class SystemController extends Controller
             array_map('unlink', glob($dir . '/*') ?: []);
             @rmdir($dir);
             flash($h['status'] === 'success' ? 'success' : 'danger', $h['status'] === 'success' ? 'Updated to ' . $h['to_version'] . '.' : 'Update ' . str_replace('_', ' ', $h['status']) . ': ' . $h['error_log']);
+        }, '/updates');
+    }
+
+    /** Apply pending migrations after a manual file upload (no SSH needed). Takes a DB backup first. */
+    public function runMigrations(Request $req): Response
+    {
+        return $this->form($req, function () {
+            $m = new \App\Services\Migrator();
+            if (!$m->pending()) {
+                flash('info', 'The database is already up to date.');
+                return null;
+            }
+            @set_time_limit(600);
+            $backup = (new BackupService())->create('database', 'pre_update', Auth::id());
+            try {
+                $done = $m->migrate();
+                (new \App\Services\Seeder())->run();
+            } catch (\Throwable $e) {
+                $restored = (new BackupService())->restore($backup, false, true);
+                Audit::log('updates.migrate_failed', 'migration', null, ['error' => $e->getMessage()]);
+                throw new HttpException(500, 'migration_failed', 'Migration failed and the database was restored from the backup taken just before: ' . $e->getMessage());
+            }
+            Audit::log('updates.migrated', 'migration', null, ['applied' => $done, 'backup' => $backup['uuid']]);
+            flash('success', 'Database updated (' . implode(', ', $done) . '). A database backup was taken first.');
+            return null;
         }, '/updates');
     }
 

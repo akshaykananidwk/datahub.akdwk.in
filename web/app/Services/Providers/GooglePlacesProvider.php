@@ -117,7 +117,6 @@ final class GooglePlacesProvider implements ProviderInterface
         ]);
         $raw = curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         return [$status, is_string($raw) ? (json_decode($raw, true) ?: []) : []];
     }
 }

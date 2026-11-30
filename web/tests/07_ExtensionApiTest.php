@@ -35,7 +35,6 @@ final class ExtClient
         }
         $raw = (string)curl_exec($ch);
         $st = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         return ['status' => $st, 'json' => json_decode($raw, true), 'body' => $raw];
     }
 

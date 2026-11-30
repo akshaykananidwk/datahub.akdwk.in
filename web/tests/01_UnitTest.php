@@ -96,3 +96,26 @@ T::test('XLSX writer creates a valid workbook and neutralises formula injection'
     ok(simplexml_load_string($sheet) !== false, 'sheet XML must parse');
     eq('AA', XlsxWriter::colName(26));
 });
+
+T::suite('Unit: PHP forward compatibility');
+T::test('deprecation notices are logged, never thrown (PHP 8.5 curl_close incident)', function () {
+    $before = (int)App\Core\DB::scalar('SELECT COUNT(*) FROM system_logs WHERE channel = "php"');
+    $r = @trigger_error('simulated deprecation for test', E_USER_DEPRECATED);
+    trigger_error('simulated deprecation for test', E_USER_DEPRECATED);
+    ok(true, 'no exception thrown');
+    ok((int)App\Core\DB::scalar('SELECT COUNT(*) FROM system_logs WHERE channel = "php" AND message LIKE "%simulated deprecation%"') >= 1, 'logged');
+    trigger_error('simulated deprecation for test', E_USER_DEPRECATED); // same location again: logged only once
+    throws(fn() => trigger_error('real warning', E_USER_WARNING), 'real warning', 'warnings still surface as exceptions');
+});
+T::test('no calls to functions deprecated in PHP 8.5 remain in the application', function () {
+    $hits = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(AKDH_ROOT, FilesystemIterator::SKIP_DOTS)) as $f) {
+        if ($f->getExtension() !== 'php' || str_contains($f->getPathname(), '/storage/')) continue;
+        foreach (['curl_close(', 'curl_share_close(', 'imagedestroy(', 'xml_parser_free(', 'finfo_close('] as $fn) {
+            if (str_contains((string)file_get_contents($f->getPathname()), $fn) && !str_ends_with($f->getPathname(), '01_UnitTest.php')) {
+                $hits[] = str_replace(AKDH_ROOT, '', $f->getPathname()) . " uses $fn";
+            }
+        }
+    }
+    eq([], $hits);
+});

@@ -21,7 +21,6 @@ function req(string $url, bool $follow = false): array
     $raw = (string)curl_exec($ch);
     $info = curl_getinfo($ch);
     $err = curl_error($ch);
-    curl_close($ch);
     $h = [];
     foreach (explode("\r\n", substr($raw, 0, (int)$info['header_size'])) as $l) {
         if (str_contains($l, ':')) { [$k, $v] = explode(':', $l, 2); $h[strtolower(trim($k))] = trim($v); }

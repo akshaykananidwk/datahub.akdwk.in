@@ -78,6 +78,22 @@ final class Migrator
         return $done;
     }
 
+    /** Cheap per-request check: number of migration files vs applied rows. */
+    public static function hasPendingCached(): bool
+    {
+        static $result = null;
+        if ($result !== null) {
+            return $result;
+        }
+        $files = count(glob(AKDH_ROOT . '/database/migrations/*.php') ?: []);
+        try {
+            $applied = (int)DB::scalar('SELECT COUNT(*) FROM migrations');
+        } catch (\Throwable) {
+            return $result = false; // DB unreachable or not installed: handled elsewhere
+        }
+        return $result = $files > $applied;
+    }
+
     public function currentVersion(): ?string
     {
         $a = $this->applied();

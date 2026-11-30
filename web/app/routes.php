@@ -74,6 +74,7 @@ return static function (Router $r): void {
         $r->post('/updates/check', [SystemController::class, 'checkUpdate'], ['perm:updates.manage']);
         $r->post('/updates/apply', [SystemController::class, 'applyUpdate'], ['perm:updates.manage']);
         $r->post('/updates/upload', [SystemController::class, 'uploadUpdate'], ['perm:updates.manage']);
+        $r->post('/updates/migrate', [SystemController::class, 'runMigrations'], ['perm:updates.manage']);
         $r->get('/backups', [SystemController::class, 'backups'], ['perm:backups.manage']);
         $r->post('/backups', [SystemController::class, 'createBackup'], ['perm:backups.manage']);
         $r->get('/backups/{uuid}/download/{part}', [SystemController::class, 'downloadBackup'], ['perm:backups.manage']);
