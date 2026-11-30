@@ -1,0 +1,21 @@
+✘ GET /health returns 200 {"status":"ok"}  (HTTP 301 null)
+✔ Not in maintenance mode
+! Version reported
+✔ Installer locked (/install → 404)  (HTTP 404)
+✘ Login page 200  (HTTP 301)
+✔ Content-Security-Policy with script-src 'self'  (present)
+✔ X-Content-Type-Options: nosniff
+✔ X-Frame-Options set
+✘ Site served over HTTPS  (base URL is http://)
+✘ Session cookie HttpOnly + SameSite  (no cookie)
+✔ Private path not exposed: /config/config.php  (HTTP 301)
+✔ Private path not exposed: /storage/installed.lock  (HTTP 301)
+✔ Private path not exposed: /storage/logs/  (HTTP 301)
+✔ Private path not exposed: /app/bootstrap.php  (HTTP 301)
+✔ Private path not exposed: /database/migrations/0001_initial_schema.php  (HTTP 301)
+✔ Private path not exposed: /.git/config  (HTTP 403)
+✔ Private path not exposed: /VERSION  (HTTP 301)
+✘ API requires authentication (401)  (HTTP 301)
+✘ Device API rejects unsigned requests  (HTTP 301)
+
+12/19 checks passed against http://127.0.0.1:8201

@@ -145,6 +145,18 @@ T::test('failed health check triggers automatic rollback of files and database',
     ok(!is_file("$site/storage/maintenance.flag"));
     eq('PROTECTED-CONFIG', (require "$site/config/config.php")['marker']);
 });
+T::test('migration failing half-way is rolled back including the database', function () use ($SK) {
+    $site = akdh_sandbox();
+    $rel = akdh_release($site, '1.0.7', $SK, function ($src) {
+        file_put_contents("$src/database/migrations/0098_half_broken.php", "<?php return ['CREATE TABLE half_broken_marker (id INT PRIMARY KEY) ENGINE=InnoDB', 'NOT VALID SQL'];\n");
+    });
+    $h = (new UpdateService($site, new LocalReleaseSource($rel)))->apply($GLOBALS['ADMIN_ID']);
+    eq('rolled_back', $h['status'], (string)$h['error_log']);
+    ok(str_contains((string)$h['error_log'], 'Migration'), (string)$h['error_log']);
+    eq(0, (int)DB::scalar('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ("half_broken_marker", "update_test_marker")'), 'DDL from the failed migration undone');
+    ok(!is_file("$site/database/migrations/0098_half_broken.php"));
+    eq(trim((string)file_get_contents(AKDH_ROOT . '/VERSION')), trim((string)file_get_contents("$site/VERSION")));
+});
 T::test('update refuses releases without a configured public key', function () use ($SK) {
     DB::query('UPDATE update_configurations SET public_key = NULL');
     $site = akdh_sandbox();

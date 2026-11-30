@@ -25,7 +25,8 @@ def test_app_data_dir_platform_defaults(monkeypatch, tmp_path):
     assert paths.app_data_dir() == tmp_path / "xdg" / "AKDataHub"
     monkeypatch.delenv("XDG_CONFIG_HOME")
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert str(paths.app_data_dir()).endswith(".config/AKDataHub")
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Path.home() on Windows
+    assert paths.app_data_dir().parts[-2:] == (".config", "AKDataHub")
 
 
 def test_config_roundtrip_and_defaults(tmp_path):

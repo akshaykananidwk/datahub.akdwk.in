@@ -1,0 +1,122 @@
+[
+  {
+    "check": "Website installed (v1.0.0)",
+    "result": "FAIL",
+    "detail": ""
+  },
+  {
+    "check": "Ephemeral Ed25519 test key generated on runner",
+    "result": "PASS",
+    "detail": "public=OvLenxfWbgJhSvPGd6wMnvPqbSbyOcV0OAXsdQPbmWY="
+  },
+  {
+    "check": "Check for update (GitHub API) finds signed release",
+    "result": "PASS",
+    "detail": "{\"installed_version\":\"1.0.0\",\"version\":\"1.0.1-ci.46441109367\",\"commit_sha\":\"f00ef4d11c37d2fc63ea5e03517e448fd12b1727\",\"has_assets\":true}"
+  },
+  {
+    "check": "Update downloaded from GitHub, verified and applied",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "VERSION is 1.0.1-ci.46441109367",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "config/config.php untouched (protected)",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "storage/ untouched (protected)",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Release migration applied",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Post-update health checks passed",
+    "result": "PASS",
+    "detail": "{\"schema\":true,\"database\":true,\"core_files\":true,\"migrations\":true,\"php_syntax\":true,\"version_file\":true,\"config_preserved\":true,\"storage_writable\":true}"
+  },
+  {
+    "check": "Maintenance mode disabled after update",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Failing migration triggers automatic rollback",
+    "result": "PASS",
+    "detail": "Migration 0091 statement #1 failed: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the"
+  },
+  {
+    "check": "VERSION restored to 1.0.1-ci.46441109367",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Application files restored",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Database restored (half-applied migration removed)",
+    "result": "FAIL",
+    "detail": ""
+  },
+  {
+    "check": "Previously applied data kept",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Files added by the failed release removed",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Post-rollback health checks passed",
+    "result": "PASS",
+    "detail": "{\"database\":true,\"schema\":true,\"version_file\":true,\"core_files\":true,\"config_preserved\":true,\"migrations\":true,\"storage_writable\":true,\"php_syntax\":true}"
+  },
+  {
+    "check": "config/config.php untouched after rollback",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Release signed with an untrusted key is refused",
+    "result": "PASS",
+    "detail": "Release signature verification FAILED."
+  },
+  {
+    "check": "Nothing changed after refused update",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Refused before maintenance/backup",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Encrypted pre-update backups created",
+    "result": "PASS",
+    "detail": "[{\"reason\":\"pre_update\",\"encrypted\":1,\"size_bytes\":931172},{\"reason\":\"pre_update\",\"encrypted\":1,\"size_bytes\":935928}]"
+  },
+  {
+    "check": "Backup files carry the AKDHENC1 encrypted header",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "check": "Update Manager screenshot captured",
+    "result": "PASS",
+    "detail": ""
+  }
+]

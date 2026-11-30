@@ -1,0 +1,114 @@
+{
+    "id": 1,
+    "uuid": "03c21395-ab39-4bd2-86fb-4c4609129677",
+    "from_version": "1.0.0",
+    "to_version": "1.0.1-ci.46441109367",
+    "commit_sha": "f00ef4d11c37d2fc63ea5e03517e448fd12b1727",
+    "commit_message": "Add Windows E2E, GitHub update round-trip and deployment package CI; rollback removes release-added files\n\n- ci/windows-e2e.ps1: installs the real built installer on a Windows runner, pairs\n  the installed EXE with a live website, processes a job, captures GUI screenshots,\n  performs a website-triggered self-update, tests tampered/wrong-key/failed-install\n  rollback, wipes credentials and uninstalls\n- ci/web-update-github.sh: signed test releases published to GitHub Releases, applied\n  through t",
+    "status": "success",
+    "backup_id": 1,
+    "steps": [
+        {
+            "at": "20:08:31",
+            "step": "Verified admin permission",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:31",
+            "step": "Update lock acquired",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Downloaded release",
+            "detail": "akdatahub-web-1.0.1-ci.46441109367.zip (657.7 KB)",
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Verified signature and SHA-256 checksum",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Validated archive (allowlist, protected files, paths)",
+            "detail": "version 1.0.1-ci.46441109367",
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Maintenance mode enabled",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Backed up application files and database",
+            "detail": "backup 7fe36230-90dd-415f-b7b9-8ffd730d9a24",
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Applied release files (protected files preserved)",
+            "detail": "140 files",
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Database migrations applied",
+            "detail": "0090_ci_update_marker",
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Caches cleared",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Background workers signalled to restart",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Health checks passed",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Critical functionality verified",
+            "detail": null,
+            "status": "ok"
+        },
+        {
+            "at": "20:08:33",
+            "step": "Maintenance mode disabled",
+            "detail": null,
+            "status": "ok"
+        }
+    ],
+    "migrations_applied": [
+        "0090_ci_update_marker"
+    ],
+    "health_check": {
+        "schema": true,
+        "database": true,
+        "core_files": true,
+        "migrations": true,
+        "php_syntax": true,
+        "version_file": true,
+        "config_preserved": true,
+        "storage_writable": true
+    },
+    "rollback_details": null,
+    "error_log": null,
+    "started_by": 1,
+    "started_at": "2026-11-30 20:08:31",
+    "finished_at": "2026-11-30 20:08:33"
+}

@@ -217,6 +217,7 @@ final class UpdateService
         $backup = null;
         $filesApplied = false;
         $migrated = [];
+        $migrationStarted = false; // a migration that fails half-way still requires a database restore
         $cfg = self::config();
         try {
             $this->step('Update lock acquired');
@@ -260,6 +261,7 @@ final class UpdateService
             $za->close();
             $this->step('Applied release files (protected files preserved)', 'ok', "$written files");
 
+            $migrationStarted = true;
             $migrated = (new Migrator($this->root . '/database/migrations'))->migrate();
             DB::update('update_history', ['migrations_applied' => json_encode($migrated)], 'id = :id', ['id' => $this->historyId]);
             $this->step('Database migrations applied', 'ok', $migrated ? implode(', ', $migrated) : 'none pending');
@@ -279,7 +281,7 @@ final class UpdateService
             }
             $this->step('Health checks passed');
             $this->step('Critical functionality verified');
-            DB::query('UPDATE update_configurations SET current_version = ?, updated_at = NOW()', [$version]);
+            DB::query("UPDATE update_configurations SET current_version = ?, latest_info = JSON_SET(COALESCE(latest_info, '{}'), '$.update_available', false, '$.installed_version', ?), updated_at = NOW()", [$version, $version]);
             $this->maintenance(false);
             $this->step('Maintenance mode disabled');
             DB::update('update_history', ['status' => 'success', 'finished_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $this->historyId]);
@@ -290,7 +292,7 @@ final class UpdateService
             $status = 'failed';
             $rb = null;
             if ($filesApplied && $backup) {
-                $rb = $this->rollback($backup, (bool)$migrated);
+                $rb = $this->rollback($backup, $migrationStarted);
                 $status = 'rolled_back';
             }
             $this->maintenance(false);

@@ -32,7 +32,7 @@ BASE_VERSION=$(cat "$SITE/VERSION")
 mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE akdh_update_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 php "$SITE/bin/install.php" --db-host=127.0.0.1 --db-name=akdh_update_ci --db-user=root --db-pass=root \
   --admin-email=ci@example.com --admin-password=CiAdminPass123 --url=http://127.0.0.1:8098 --demo=500 > "$EVIDENCE/install.log"
-check $? "Website installed (v$BASE_VERSION)"
+check $([ $? -eq 0 ] && echo 1 || echo 0) "Website installed (v$BASE_VERSION)"
 echo "user upload" > "$SITE/storage/user-file.txt"
 CFG_HASH=$(sha256sum "$SITE/config/config.php" | cut -d' ' -f1)
 CLI() { AKDH_APP_ROOT="$SITE" php "$ROOT/ci/akdh-cli.php" "$@"; }
