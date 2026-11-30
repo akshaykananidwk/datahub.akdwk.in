@@ -126,7 +126,7 @@ WORK="$(mktemp -d /tmp/akdh-vps-update.XXXXXX)"
 on_exit() {
   local rc=$?
   rm -rf "$WORK"
-  if [ "$rc" -ne 0 ]; then write_result false "update failed (exit $rc), see browser-update.log"; fi
+  if [ "$rc" -ne 0 ]; then write_result false "update failed (exit $rc), see /var/log/akdh-vps-system/worker-update.log"; fi
 }
 trap on_exit EXIT
 case "$SOURCE" in
