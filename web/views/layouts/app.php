@@ -22,6 +22,8 @@ $nav = [
   ],
   'Devices' => [
     ['/devices', 'pc-display-horizontal', 'Desktop Agents', 'devices.view'],
+    ['/extension', 'puzzle', 'Chrome Extension', 'extraction.view'],
+    ['/extensions', 'browser-chrome', 'Extension Management', 'extension.manage'],
   ],
   'System' => [
     ['/api-settings', 'plug', 'API Settings', 'api.manage'],

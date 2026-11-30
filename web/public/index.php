@@ -42,7 +42,7 @@ try {
         exit;
     }
     $isApi = str_starts_with($req->path, '/api/');
-    $isDeviceApi = (bool)preg_match('#^/api/v1/(agent/.*|devices/(pair|refresh|heartbeat|status|commands/\d+/ack))$#', $req->path);
+    $isDeviceApi = (bool)preg_match('#^/api/v1/(agent/.*|extension/.*|devices/(pair|refresh|heartbeat|status|commands/\d+/ack))$#', $req->path);
     if (!$isDeviceApi && !(str_starts_with($req->path, '/api/') && str_starts_with((string)$req->header('Authorization'), 'Bearer '))) {
         Session::start($req);
         $_SESSION['_old'] = $_SESSION['_old_flash'] ?? [];

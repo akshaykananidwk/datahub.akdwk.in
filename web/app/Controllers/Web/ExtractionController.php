@@ -55,6 +55,10 @@ final class ExtractionController extends Controller
             $like = DB::like($q);
             array_push($a, $like, $like, $like);
         }
+        if (in_array($src = $req->str('source'), \App\Services\JobService::SOURCES, true)) {
+            $w[] = 'j.source_type = ?';
+            $a[] = $src;
+        }
         if (in_array($m = $req->str('mode'), ['demo', 'live'], true)) {
             $w[] = 'j.mode = ?';
             $a[] = $m;
@@ -62,7 +66,7 @@ final class ExtractionController extends Controller
         $where = implode(' AND ', $w);
         $total = (int)DB::scalar("SELECT COUNT(*) FROM extraction_jobs j WHERE $where", $a);
         $jobs = DB::all("SELECT j.*, c.name category_name, d.name device_name FROM extraction_jobs j LEFT JOIN categories c ON c.id = j.category_id LEFT JOIN desktop_devices d ON d.id = j.claimed_by_device_id WHERE $where ORDER BY j.id DESC LIMIT ? OFFSET ?", array_merge($a, [$per, ($page - 1) * $per]));
-        return $this->render('pages/jobs', ['jobs' => $jobs, 'pg' => $this->paginate($total, $page, $per), 'filters' => ['status' => $status, 'q' => $q, 'mode' => $m]], 'Extraction History');
+        return $this->render('pages/jobs', ['jobs' => $jobs, 'pg' => $this->paginate($total, $page, $per), 'filters' => ['status' => $status, 'q' => $q, 'mode' => $m, 'source' => $src]], 'Extraction History');
     }
 
     public function show(Request $req, string $uuid): Response
@@ -73,8 +77,9 @@ final class ExtractionController extends Controller
         }
         $logs = DB::all('SELECT l.*, d.name device_name FROM extraction_job_logs l LEFT JOIN desktop_devices d ON d.id = l.device_id WHERE l.job_id = ? ORDER BY l.id DESC LIMIT 100', [$job['id']]);
         $failedItems = DB::all('SELECT source_ref, error FROM extraction_job_items WHERE job_id = ? AND status = "failed" ORDER BY seq LIMIT 50', [$job['id']]);
+        $ext = DB::one('SELECT x.*, d.name device_name, d.uuid device_uuid, d.browser, d.extension_version ext_version FROM chrome_extension_jobs x JOIN chrome_extension_devices d ON d.id = x.device_id WHERE x.job_id = ?', [$job['id']]);
         $preview = DB::all('SELECT uuid, name, city, phone, rating, is_duplicate, data_type FROM business_records WHERE job_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 10', [$job['id']]);
-        return $this->render('pages/job_show', ['job' => $job, 'logs' => $logs, 'failedItems' => $failedItems, 'preview' => $preview], 'Job: ' . $job['name']);
+        return $this->render('pages/job_show', ['job' => $job, 'logs' => $logs, 'failedItems' => $failedItems, 'preview' => $preview, 'ext' => $ext], 'Job: ' . $job['name']);
     }
 
     public function action(Request $req, string $uuid, string $action): Response

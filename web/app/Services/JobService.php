@@ -21,8 +21,12 @@ final class JobService
 {
     public const LEASE_SECONDS = 300;
 
-    public static function create(array $in, ?int $userId, int $tenantId = 1): array
+    public const SOURCES = ['WEB', 'DESKTOP', 'CHROME_EXTENSION'];
+
+    /** $sourceType is decided by the server-side caller, never taken from request input. */
+    public static function create(array $in, ?int $userId, int $tenantId = 1, string $sourceType = 'WEB'): array
     {
+        $sourceType = in_array($sourceType, self::SOURCES, true) ? $sourceType : 'WEB';
         $mode = ($in['mode'] ?? 'demo') === 'live' ? 'live' : 'demo';
         $provider = ProviderRegistry::forMode($mode);
         if (!$provider->isConfigured()) {
@@ -75,13 +79,13 @@ final class JobService
         $uuid = Uuid::v4();
         $now = date('Y-m-d H:i:s');
         $jobId = DB::insert('extraction_jobs', [
-            'uuid' => $uuid, 'tenant_id' => $tenantId, 'name' => mb_substr($name, 0, 200), 'mode' => $mode, 'provider' => $provider->name(),
+            'uuid' => $uuid, 'tenant_id' => $tenantId, 'name' => mb_substr($name, 0, 200), 'mode' => $mode, 'source_type' => $sourceType, 'provider' => $provider->name(),
             'category_id' => $params['category_id'], 'keyword' => $params['keyword'], 'business_name' => $params['business_name'],
             'location_text' => mb_substr($locText, 0, 300) ?: null, 'params' => json_encode($params), 'result_limit' => $limit,
             'execution_target' => $target, 'assigned_device_id' => $deviceId, 'status' => 'queued', 'dedupe_key' => $dedupe,
             'created_by' => $userId, 'created_at' => $now, 'updated_at' => $now,
         ]);
-        self::log($jobId, 'info', 'Job created', ['mode' => $mode, 'provider' => $provider->name(), 'target' => $target]);
+        self::log($jobId, 'info', 'Job created', ['mode' => $mode, 'provider' => $provider->name(), 'target' => $target, 'source' => $sourceType]);
         if ($provider->isRemote()) {
             Queue::push('stage_job', ['job_id' => $jobId], 'jobs', 'stage:' . $jobId);
             self::log($jobId, 'info', 'Staging queued (remote provider)');
@@ -378,7 +382,12 @@ final class JobService
                     continue;
                 }
                 $hash = RecordNormalizer::dedupeHash($rec);
-                $dupOf = DB::scalar('SELECT id FROM business_records WHERE tenant_id = ? AND data_type = ? AND dedupe_hash = ? AND deleted_at IS NULL AND is_duplicate = 0 ORDER BY id LIMIT 1', [(int)$job['tenant_id'], $dataType, $hash]);
+                // provider identifier (e.g. Google Place ID) wins over the fuzzy hash when available
+                $placeId = ($job['provider'] === 'google_places' && str_starts_with((string)$rec['source_ref'], 'gp:')) ? mb_substr(substr((string)$rec['source_ref'], 3), 0, 255) : null;
+                $dupOf = $placeId !== null
+                    ? DB::scalar('SELECT id FROM business_records WHERE tenant_id = ? AND data_type = ? AND provider_place_id = ? AND deleted_at IS NULL AND is_duplicate = 0 ORDER BY id LIMIT 1', [(int)$job['tenant_id'], $dataType, $placeId])
+                    : DB::scalar('SELECT id FROM business_records WHERE tenant_id = ? AND data_type = ? AND dedupe_hash = ? AND deleted_at IS NULL AND is_duplicate = 0 ORDER BY id LIMIT 1', [(int)$job['tenant_id'], $dataType, $hash]);
+                $recordSource = $job['source_type'] === 'CHROME_EXTENSION' ? 'CHROME_EXTENSION' : ($deviceId !== null ? 'DESKTOP' : 'WEB');
                 $catId = $job['category_id'];
                 if (!$catId && $rec['category_name']) {
                     $catId = DB::scalar('SELECT id FROM categories WHERE name = ? AND deleted_at IS NULL LIMIT 1', [$rec['category_name']]);
@@ -389,7 +398,8 @@ final class JobService
                     'website' => $rec['website'], 'rating' => $rec['rating'], 'review_count' => $rec['review_count'], 'city' => $rec['city'],
                     'state' => $rec['state'], 'country' => $rec['country'], 'postal_code' => $rec['postal_code'], 'latitude' => $rec['latitude'],
                     'longitude' => $rec['longitude'], 'business_status' => $rec['business_status'], 'source' => $job['provider'],
-                    'source_ref' => $rec['source_ref'], 'data_type' => $dataType, 'dedupe_hash' => $hash,
+                    'source_type' => $recordSource, 'source_ref' => $rec['source_ref'], 'provider_place_id' => $placeId,
+                    'data_type' => $dataType, 'dedupe_hash' => $hash,
                     'is_duplicate' => $dupOf ? 1 : 0, 'duplicate_of' => $dupOf ?: null, 'processed_by_device_id' => $deviceId,
                     'extracted_at' => $now, 'created_at' => $now,
                 ]);

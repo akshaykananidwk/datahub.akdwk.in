@@ -77,7 +77,8 @@ EOF
 }
 
 # ---- 1. success path via GitHub API
-V1="1.0.1-ci.$RUN"
+NEXT() { echo "$BASE_VERSION" | awk -F. -v n="$1" '{print $1"."$2"."$3+n}'; }
+V1="$(NEXT 1)-ci.$RUN"
 publish "$V1" ok_release "$KEYS/release.key"
 CLI check-update > "$EVIDENCE/check-update-1.json"
 check $([ "$(jq -r .update_available "$EVIDENCE/check-update-1.json")" = true ] && echo 1 || echo 0) "Check for update (GitHub API) finds signed release" "$(jq -c '{installed_version,version,commit_sha,has_assets}' "$EVIDENCE/check-update-1.json")"
@@ -91,7 +92,7 @@ check $([ "$(jq '[.health_check[]] | all' "$EVIDENCE/apply-update-1.json")" = tr
 [ -f "$SITE/storage/maintenance.flag" ]; check $([ $? -ne 0 ] && echo 1 || echo 0) "Maintenance mode disabled after update"
 
 # ---- 2. failing migration → rollback
-V2="1.0.2-ci.$RUN"
+V2="$(NEXT 2)-ci.$RUN"
 MARK_BEFORE=$(sha256sum "$SITE/app/CiReleaseMarker.php" | cut -d' ' -f1)
 publish "$V2" bad_migration "$KEYS/release.key"
 CLI apply-update > "$EVIDENCE/apply-update-2-rollback.json"
@@ -106,7 +107,7 @@ check $([ "$(sha256sum "$SITE/config/config.php" | cut -d' ' -f1)" = "$CFG_HASH"
 
 # ---- 3. wrong signing key → refused
 php "$ROOT/web/bin/make-release.php" --keygen --out="$KEYS/other" > /dev/null
-V3="1.0.3-ci.$RUN"
+V3="$(NEXT 3)-ci.$RUN"
 publish "$V3" ok_release "$KEYS/other/release.key"
 CLI apply-update > "$EVIDENCE/apply-update-3-badsig.json"
 check $([ "$(jq -r .status "$EVIDENCE/apply-update-3-badsig.json")" = failed ] && echo 1 || echo 0) "Release signed with an untrusted key is refused" "$(jq -r '.error_log // ""' "$EVIDENCE/apply-update-3-badsig.json")"

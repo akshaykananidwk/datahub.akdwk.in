@@ -14,7 +14,7 @@ final class Seeder
         'Extraction' => ['extraction.view' => 'View extraction jobs', 'extraction.create' => 'Create extraction jobs', 'extraction.manage' => 'Pause/resume/cancel/retry jobs', 'mock.manage' => 'Manage Mock Data Engine'],
         'Data' => ['data.view' => 'View business records', 'data.delete' => 'Delete business records', 'data.export' => 'Export records', 'exports.view' => 'View export history'],
         'Catalog' => ['categories.manage' => 'Manage categories', 'locations.manage' => 'Manage locations'],
-        'Devices' => ['devices.view' => 'View desktop agents', 'devices.manage' => 'Pair/revoke/command desktop agents'],
+        'Devices' => ['devices.view' => 'View desktop agents', 'devices.manage' => 'Pair/revoke/command desktop agents', 'extension.manage' => 'Manage Chrome extension installations'],
         'System' => ['api.manage' => 'Manage API settings', 'updates.manage' => 'Manage updates', 'backups.manage' => 'Manage backups', 'logs.view' => 'View system logs', 'settings.manage' => 'Manage system settings', 'notifications.view' => 'View notifications', 'docs.view' => 'View documentation'],
         'Access' => ['users.manage' => 'Manage users', 'roles.manage' => 'Manage roles & permissions'],
     ];

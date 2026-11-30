@@ -4,6 +4,8 @@ declare(strict_types=1);
 use App\Controllers\Api\AgentApi;
 use App\Controllers\Api\AuthApi;
 use App\Controllers\Api\CoreApi;
+use App\Controllers\Api\ExtensionApi;
+use App\Controllers\Web\ExtensionController;
 use App\Controllers\Web\AdminController;
 use App\Controllers\Web\AuthController;
 use App\Controllers\Web\CatalogController;
@@ -90,6 +92,11 @@ return static function (Router $r): void {
         $r->post('/notifications/read', [AdminController::class, 'markRead'], ['perm:notifications.view']);
         $r->get('/profile', [AdminController::class, 'profile']);
         $r->post('/profile', [AdminController::class, 'saveProfile']);
+        $r->get('/extension', [ExtensionController::class, 'download'], ['perm:extraction.view']);
+        $r->get('/extension/download', [ExtensionController::class, 'zip'], ['perm:extraction.view']);
+        $r->get('/extensions', [ExtensionController::class, 'admin'], ['perm:extension.manage']);
+        $r->post('/extensions/versions', [ExtensionController::class, 'saveVersion'], ['perm:extension.manage']);
+        $r->post('/extensions/{uuid}/{action}', [ExtensionController::class, 'deviceAction'], ['perm:extension.manage']);
         $r->get('/docs', [AdminController::class, 'docs'], ['perm:docs.view']);
         $r->get('/docs/{page}', [AdminController::class, 'docs'], ['perm:docs.view']);
     });
@@ -136,5 +143,17 @@ return static function (Router $r): void {
         $r->post('/agent/jobs/{id}/fail', [AgentApi::class, 'fail'], ['device']);
         $r->post('/agent/jobs/{id}/log', [AgentApi::class, 'log'], ['device']);
         $r->get('/agent/updates/latest', [AgentApi::class, 'latestUpdate'], ['device']);
+
+        // Chrome extension (docs/EXTENSION_API.md)
+        $r->post('/extension/auth/login', [ExtensionApi::class, 'login'], ['throttle:ext_login,30,300']);
+        $r->post('/extension/auth/refresh', [ExtensionApi::class, 'refresh'], ['throttle:ext_refresh,60,300']);
+        $r->get('/extension/version', [ExtensionApi::class, 'version'], ['throttle:ext_version,120,60']);
+        $r->post('/extension/auth/logout', [ExtensionApi::class, 'logout'], ['extension']);
+        $r->get('/extension/status', [ExtensionApi::class, 'status'], ['extension']);
+        $r->post('/extension/jobs', [ExtensionApi::class, 'createJob'], ['extension']);
+        $r->get('/extension/jobs', [ExtensionApi::class, 'jobs'], ['extension']);
+        $r->get('/extension/jobs/{uuid}', [ExtensionApi::class, 'job'], ['extension']);
+        $r->post('/extension/jobs/{uuid}/{action}', [ExtensionApi::class, 'action'], ['extension']);
+        $r->post('/extension/logs', [ExtensionApi::class, 'logs'], ['extension']);
     });
 };

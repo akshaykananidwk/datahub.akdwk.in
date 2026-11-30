@@ -12,6 +12,7 @@ $type = $f['data_type']; ?>
     <form class="d-flex flex-wrap gap-2 align-items-center" method="get">
       <input type="hidden" name="data_type" value="<?= e($type) ?>"><?php if ($job): ?><input type="hidden" name="job" value="<?= e($job['uuid']) ?>"><?php endif; ?>
       <input class="form-control form-control-sm" style="width:210px" type="search" name="q" value="<?= e($f['q'] ?? '') ?>" placeholder="Search name, address, phone…">
+      <select class="form-select form-select-sm w-auto" name="source" data-autosubmit aria-label="Source"><option value="">All sources</option><?php foreach (['WEB' => 'Website', 'DESKTOP' => 'Desktop Agent', 'CHROME_EXTENSION' => 'Chrome Extension'] as $k => $lbl): ?><option value="<?= $k ?>" <?= ($f['source'] ?? '') === $k ? 'selected' : '' ?>><?= $lbl ?></option><?php endforeach; ?></select>
       <select class="form-select form-select-sm w-auto" name="category_id" data-autosubmit><option value="">All categories</option><?php foreach ($categories as $c): ?><option value="<?= (int)$c['id'] ?>" <?= (string)($f['category_id'] ?? '') === (string)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?></select>
       <select class="form-select form-select-sm w-auto" name="city" data-autosubmit><option value="">All cities</option><?php foreach ($cities as $c): ?><option <?= ($f['city'] ?? '') === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select>
       <select class="form-select form-select-sm w-auto" name="min_rating" data-autosubmit><option value="">Any rating</option><?php foreach ([3, 3.5, 4, 4.5] as $r): ?><option value="<?= $r ?>" <?= (string)($f['min_rating'] ?? '') === (string)$r ? 'selected' : '' ?>><?= $r ?>+ ★</option><?php endforeach; ?></select>
@@ -46,7 +47,7 @@ $type = $f['data_type']; ?>
         <td class="mono text-nowrap"><?= e($r['phone'] ?? '—') ?></td>
         <td class="truncate"><?php if ($r['website']): ?><a href="<?= e($r['website']) ?>" target="_blank" rel="noopener nofollow"><?= e(preg_replace('#^https?://#', '', (string)$r['website'])) ?></a><?php else: ?>—<?php endif; ?></td>
         <td class="text-nowrap"><?= $r['rating'] !== null ? '<i class="bi bi-star-fill text-warning"></i> ' . e($r['rating']) : '—' ?></td><td><?= e($r['review_count'] ?? '—') ?></td>
-        <td><?= e($r['city']) ?></td><td><?= e($r['state']) ?></td><td class="small"><?= e($r['source'] === 'mock' ? 'Mock Engine' : 'Google Places') ?></td>
+        <td><?= e($r['city']) ?></td><td><?= e($r['state']) ?></td><td class="small"><?= e($r['source'] === 'mock' ? 'Mock Engine' : 'Google Places') ?><div class="text-muted"><?= e(['WEB' => 'Website', 'DESKTOP' => 'Desktop Agent', 'CHROME_EXTENSION' => 'Chrome Extension'][$r['source_type'] ?? 'WEB'] ?? '') ?></div></td>
         <td><span class="badge <?= $r['data_type'] === 'LIVE' ? 'badge-live' : 'badge-demo' ?>"><?= e($r['data_type']) ?></span></td>
         <td class="small text-nowrap"><?= e(date('d M Y H:i', strtotime((string)$r['extracted_at']))) ?></td>
         <td><a class="btn btn-sm btn-light" href="<?= url('/data/' . $r['uuid']) ?>" title="Details"><i class="bi bi-eye"></i></a></td>

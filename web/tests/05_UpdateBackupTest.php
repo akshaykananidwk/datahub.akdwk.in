@@ -26,6 +26,13 @@ function akdh_sandbox(): string
     return $dst;
 }
 
+/** Version $n patch releases above the installed one (keeps tests valid across version bumps). */
+function akdh_next(int $n): string
+{
+    [$a, $b, $c] = array_map('intval', explode('.', trim((string)file_get_contents(AKDH_ROOT . '/VERSION'))));
+    return "$a.$b." . ($c + $n);
+}
+
 /** Build a signed release from a modified copy of $site. Returns release dir. */
 function akdh_release(string $site, string $version, string $sk, ?callable $mutate = null, bool $sign = true): string
 {
@@ -75,10 +82,10 @@ T::test('full encrypted backup and database restore', function () {
 T::suite('GitHub auto-update (signed releases)');
 T::test('successful update: verify, backup, apply, migrate, health check; protected files preserved', function () use ($SK) {
     $site = akdh_sandbox();
-    $rel = akdh_release($site, '1.0.1', $SK);
+    $rel = akdh_release($site, akdh_next(1), $SK);
     $h = (new UpdateService($site, new LocalReleaseSource($rel)))->apply($GLOBALS['ADMIN_ID']);
     eq('success', $h['status'], (string)$h['error_log']);
-    eq('1.0.1', trim((string)file_get_contents("$site/VERSION")));
+    eq(akdh_next(1), trim((string)file_get_contents("$site/VERSION")));
     ok(is_file("$site/app/ReleaseMarker.php"));
     eq('PROTECTED-CONFIG', (require "$site/config/config.php")['marker'], 'config.php untouched');
     eq('user data', file_get_contents("$site/storage/user-upload.txt"), 'storage untouched');
@@ -93,7 +100,7 @@ T::test('successful update: verify, backup, apply, migrate, health check; protec
 });
 T::test('invalid signature is refused before anything is touched', function () use ($SK) {
     $site = akdh_sandbox();
-    $rel = akdh_release($site, '1.0.2', $SK, null, false);
+    $rel = akdh_release($site, akdh_next(2), $SK, null, false);
     $h = (new UpdateService($site, new LocalReleaseSource($rel)))->apply($GLOBALS['ADMIN_ID']);
     eq('failed', $h['status']);
     ok(str_contains((string)$h['error_log'], 'signature'), (string)$h['error_log']);
@@ -102,7 +109,7 @@ T::test('invalid signature is refused before anything is touched', function () u
 });
 T::test('tampered archive (checksum mismatch) is refused', function () use ($SK) {
     $site = akdh_sandbox();
-    $rel = akdh_release($site, '1.0.3', $SK);
+    $rel = akdh_release($site, akdh_next(3), $SK);
     $zip = glob("$rel/*.zip")[0];
     $z = new ZipArchive();
     $z->open($zip);
@@ -116,7 +123,7 @@ T::test('tampered archive (checksum mismatch) is refused', function () use ($SK)
 T::test('signed release that tries to overwrite config.php or leave the allowlist is refused', function () use ($SK) {
     $site = akdh_sandbox();
     foreach ([['config/config.php', 'protected'], ['storage/evil.php', 'protected'], ['index.php', 'allowlist'], ['../escape.php', 'unsafe']] as [$path, $expect]) {
-        $rel = akdh_release($site, '1.0.4', $SK);
+        $rel = akdh_release($site, akdh_next(4), $SK);
         $zip = glob("$rel/*.zip")[0];
         $z = new ZipArchive();
         $z->open($zip);
@@ -134,7 +141,7 @@ T::test('signed release that tries to overwrite config.php or leave the allowlis
 T::test('failed health check triggers automatic rollback of files and database', function () use ($SK) {
     $site = akdh_sandbox();
     $origHelpers = file_get_contents("$site/app/helpers.php");
-    $rel = akdh_release($site, '1.0.5', $SK, function ($src) {
+    $rel = akdh_release($site, akdh_next(5), $SK, function ($src) {
         file_put_contents("$src/app/helpers.php", "<?php // broken release\n");
     });
     $h = (new UpdateService($site, new LocalReleaseSource($rel)))->apply($GLOBALS['ADMIN_ID'], false, true);
@@ -152,7 +159,7 @@ T::test('failed health check triggers automatic rollback of files and database',
 });
 T::test('migration failing half-way is rolled back including the database', function () use ($SK) {
     $site = akdh_sandbox();
-    $rel = akdh_release($site, '1.0.7', $SK, function ($src) {
+    $rel = akdh_release($site, akdh_next(7), $SK, function ($src) {
         file_put_contents("$src/database/migrations/0098_half_broken.php", "<?php return ['CREATE TABLE half_broken_marker (id INT PRIMARY KEY) ENGINE=InnoDB', 'NOT VALID SQL'];\n");
     });
     $h = (new UpdateService($site, new LocalReleaseSource($rel)))->apply($GLOBALS['ADMIN_ID']);
@@ -165,7 +172,7 @@ T::test('migration failing half-way is rolled back including the database', func
 T::test('update refuses releases without a configured public key', function () use ($SK) {
     DB::query('UPDATE update_configurations SET public_key = NULL');
     $site = akdh_sandbox();
-    $rel = akdh_release($site, '1.0.6', $SK);
+    $rel = akdh_release($site, akdh_next(6), $SK);
     $h = (new UpdateService($site, new LocalReleaseSource($rel)))->apply($GLOBALS['ADMIN_ID']);
     eq('failed', $h['status']);
     ok(str_contains((string)$h['error_log'], 'public key'));

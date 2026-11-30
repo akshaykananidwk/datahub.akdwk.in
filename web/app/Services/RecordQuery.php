@@ -25,6 +25,10 @@ final class RecordQuery
             $like = DB::like((string)$f['q']);
             array_push($a, $like, $like, $like, $like);
         }
+        if (!empty($f['source']) && in_array($f['source'], ['WEB', 'DESKTOP', 'CHROME_EXTENSION'], true)) {
+            $w[] = 'r.source_type = ?';
+            $a[] = $f['source'];
+        }
         if (!empty($f['category_id'])) {
             $w[] = 'r.category_id = ?';
             $a[] = (int)$f['category_id'];

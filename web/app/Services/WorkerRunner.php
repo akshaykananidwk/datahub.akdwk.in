@@ -153,7 +153,9 @@ final class WorkerRunner
                 + DB::query('DELETE FROM queue_jobs WHERE status IN ("done","cancelled") AND finished_at < NOW() - INTERVAL 7 DAY')->rowCount()
                 + DB::query('DELETE FROM worker_heartbeats WHERE last_seen_at < NOW() - INTERVAL 1 DAY')->rowCount()
                 + DB::query('DELETE FROM api_tokens WHERE expires_at < NOW() - INTERVAL 1 DAY')->rowCount()
-                + DB::query('DELETE FROM device_tokens WHERE expires_at < NOW() - INTERVAL 1 DAY')->rowCount(),
+                + DB::query('DELETE FROM device_tokens WHERE expires_at < NOW() - INTERVAL 1 DAY')->rowCount()
+                + DB::query('DELETE FROM chrome_extension_sessions WHERE refresh_expires_at < NOW() - INTERVAL 1 DAY OR (revoked_at IS NOT NULL AND revoked_at < NOW() - INTERVAL 7 DAY)')->rowCount()
+                + DB::query('DELETE FROM chrome_extension_logs WHERE created_at < NOW() - INTERVAL 90 DAY')->rowCount(),
             'scheduled_backup' => (int)(bool)(new BackupService())->create('full', 'scheduled'),
             default => throw new \RuntimeException('Unknown scheduled handler'),
         };

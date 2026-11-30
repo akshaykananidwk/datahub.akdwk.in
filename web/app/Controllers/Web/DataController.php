@@ -17,7 +17,7 @@ final class DataController extends Controller
     private function filters(Request $req): array
     {
         $f = [];
-        foreach (['data_type', 'q', 'category_id', 'city', 'state', 'job', 'min_rating', 'duplicates', 'sort', 'dir', 'has_phone', 'has_website'] as $k) {
+        foreach (['data_type', 'source', 'q', 'category_id', 'city', 'state', 'job', 'min_rating', 'duplicates', 'sort', 'dir', 'has_phone', 'has_website'] as $k) {
             $v = $req->str($k, '', 200);
             if ($v !== '') {
                 $f[$k] = $v;

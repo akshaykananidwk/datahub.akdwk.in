@@ -19,6 +19,7 @@ final class Middleware
             'perm' => self::perm($req, (string)$arg),
             'api' => self::api($req),
             'device' => self::device($req),
+            'extension' => self::extension($req),
             'throttle' => self::throttle($req, (string)$arg),
             default => throw new \LogicException("Unknown middleware $name"),
         };
@@ -84,6 +85,21 @@ final class Middleware
             throw new HttpException(419, 'csrf_mismatch', 'Invalid CSRF token');
         }
         if (!RateLimiter::hit('api_user:' . Auth::id(), 600, 60)) {
+            throw new HttpException(429, 'rate_limited', 'Too many requests', [], ['Retry-After' => (string)RateLimiter::retryAfter(60)]);
+        }
+        return null;
+    }
+
+    /** Chrome extension bearer tokens (akdx_…), docs/EXTENSION_API.md */
+    private static function extension(Request $req): ?Response
+    {
+        $authz = (string)$req->header('Authorization');
+        if (!str_starts_with($authz, 'Bearer akdx_')) {
+            throw new HttpException(401, 'invalid_token', 'Extension access token required');
+        }
+        $cur = \App\Services\ExtensionService::authenticate(substr($authz, 7), $req);
+        $req->params['_bearer'] = '1';
+        if (!RateLimiter::hit('extension:' . $cur['device']['id'], 300, 60)) {
             throw new HttpException(429, 'rate_limited', 'Too many requests', [], ['Retry-After' => (string)RateLimiter::retryAfter(60)]);
         }
         return null;

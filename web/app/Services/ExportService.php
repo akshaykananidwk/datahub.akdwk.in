@@ -21,7 +21,7 @@ final class ExportService
         'sr_no' => 'Sr. No.', 'name' => 'Business Name', 'category_name' => 'Category', 'address' => 'Address', 'phone' => 'Phone',
         'website' => 'Website', 'rating' => 'Rating', 'review_count' => 'Review Count', 'city' => 'City', 'state' => 'State',
         'country' => 'Country', 'postal_code' => 'Postal Code', 'latitude' => 'Latitude', 'longitude' => 'Longitude',
-        'business_status' => 'Business Status', 'source' => 'Source', 'data_type' => 'Data Type', 'is_duplicate' => 'Duplicate',
+        'business_status' => 'Business Status', 'source' => 'Source', 'source_type' => 'Source Channel', 'data_type' => 'Data Type', 'is_duplicate' => 'Duplicate',
         'extracted_at' => 'Extraction Date', 'uuid' => 'Record ID',
     ];
     public const SCOPES = ['selected', 'search', 'category', 'job', 'all'];
@@ -57,7 +57,7 @@ final class ExportService
         $base = ['data_type' => $f['data_type'] ?? 'DEMO'];
         return match ($scope) {
             'selected' => $base + ['ids' => array_slice((array)($f['ids'] ?? []), 0, 10000)],
-            'search' => array_intersect_key($f, array_flip(['data_type', 'q', 'category_id', 'city', 'state', 'job', 'min_rating', 'duplicates', 'has_phone', 'has_website'])),
+            'search' => array_intersect_key($f, array_flip(['data_type', 'source', 'q', 'category_id', 'city', 'state', 'job', 'min_rating', 'duplicates', 'has_phone', 'has_website'])),
             'category' => $base + ['category_id' => (int)($f['category_id'] ?? 0) ?: -1],
             'job' => $base + ['job' => (string)($f['job'] ?? '') ?: 'none'],
             'all' => $base,

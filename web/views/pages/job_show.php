@@ -24,6 +24,9 @@
 </div>
 <div class="row g-3">
   <div class="col-lg-5"><div class="card h-100"><div class="card-header">Job details</div><div class="card-body"><dl class="kv row mb-0">
+    <?php $srcLabel = ['WEB' => 'Website', 'DESKTOP' => 'Desktop Agent', 'CHROME_EXTENSION' => 'Chrome Extension'][$j['source_type'] ?? 'WEB'] ?? 'Website'; ?>
+    <dt class="col-5">Source</dt><dd class="col-7"><?= e($srcLabel) ?><?= $ext ? ' · ' . e($ext['device_name']) . ' (v' . e($ext['ext_version']) . ')' : '' ?></dd>
+    <?php if ($ext && $ext['search_query']): ?><dt class="col-5">Maps search</dt><dd class="col-7"><?= e($ext['search_query']) ?></dd><?php endif; ?>
     <?php foreach (['Category' => $j['category_name'] ?? 'All', 'Keyword' => $j['keyword'] ?: '—', 'Business name' => $j['business_name'] ?: '—', 'Location' => $j['location_text'] ?: '—', 'Record limit' => $j['result_limit'], 'Provider' => $j['provider'] === 'mock' ? 'Mock Data Engine (Testing)' : 'Google Places (Live)', 'Processed by' => $j['execution_target'] === 'server' ? 'Server worker' : ($j['device_name'] ? $j['device_name'] : ($j['assigned_device_name'] ? 'Assigned: ' . $j['assigned_device_name'] : 'Any desktop agent')), 'Attempts' => $j['attempts'] + 1, 'Start time' => $j['started_at'] ?? '—', 'Completion time' => $j['completed_at'] ?? '—'] as $k => $v): ?>
       <dt class="col-5"><?= e($k) ?></dt><dd class="col-7"><?= e((string)$v) ?></dd>
     <?php endforeach; ?>
