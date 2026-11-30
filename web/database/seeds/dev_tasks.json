@@ -1,0 +1,359 @@
+{
+ "version": 1,
+ "updated": "2026-11-30",
+ "phases": [
+  {
+   "no": 1,
+   "name": "Project Architecture",
+   "tasks": [
+    {
+     "title": "Two-app architecture, protocol contract (docs/AGENT_PROTOCOL.md)",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "Real agent ↔ PHP server E2E run: pair, heartbeat, 150-record job (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Provider abstraction (Mock / Google Places)",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "name": "Database Design",
+   "tasks": [
+    {
+     "title": "Versioned migrations: 40+ tables, FKs, indexes, UUIDs, soft deletes, tenant_id",
+     "status": "tested",
+     "hours": 6,
+     "evidence": "Installer + tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Seeder: roles, permissions, 20 categories, 25 locations, settings",
+     "status": "tested",
+     "hours": 2,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "name": "Website UI/UX",
+   "tasks": [
+    {
+     "title": "Premium blue/white responsive theme, dark mode, toasts, skeletons, empty states",
+     "status": "tested",
+     "hours": 8,
+     "evidence": "Playwright: 18 pages, 0 console/CSP errors, mobile + dark screenshots",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Landing page",
+     "status": "tested",
+     "hours": 2,
+     "evidence": "Playwright screenshot",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Self-hosted assets with strict CSP",
+     "status": "tested",
+     "hours": 1,
+     "evidence": "Playwright 0 CSP errors",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "name": "Login & Admin Panel",
+   "tasks": [
+    {
+     "title": "Login/logout, lockout, sessions",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Users, roles & permission matrix (RBAC)",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Notifications, profile, system settings, logs",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "HTTP crawl 200 + tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "name": "Mock Data Engine",
+   "tasks": [
+    {
+     "title": "Generator ≥500 fictional records across categories/cities",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "CSV / JSON import",
+     "status": "tested",
+     "hours": 2,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "name": "Extraction Center",
+   "tasks": [
+    {
+     "title": "Job creation with all search options, presets, dedupe of active jobs",
+     "status": "tested",
+     "hours": 5,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Pause / resume / cancel / retry",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Live progress (SSE + polling fallback)",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "Playwright job page",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "name": "Python Desktop Agent",
+   "tasks": [
+    {
+     "title": "PySide6 agent UI, tray, settings, headless mode",
+     "status": "tested",
+     "hours": 10,
+     "evidence": "desktop pytest 208/208 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "PyInstaller specs, Inno Setup installer, CI workflow",
+     "status": "blocked",
+     "hours": 4,
+     "evidence": "Windows build not runnable in this Linux environment; CI workflow provided (desktop-build.yml)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "name": "Device Pairing & Connection",
+   "tasks": [
+    {
+     "title": "One-time pairing codes, device tokens, rotation, revocation",
+     "status": "tested",
+     "hours": 5,
+     "evidence": "tests/run.php 70/70 (2026-11-30); desktop pytest 208/208 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "HMAC request signing, replay protection, heartbeat & commands",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30); Real agent ↔ PHP server E2E run: pair, heartbeat, 150-record job (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "name": "Job Processing",
+   "tasks": [
+    {
+     "title": "Batch leasing, server re-validation, DEMO enforcement, duplicate detection",
+     "status": "tested",
+     "hours": 6,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "MySQL queue, scheduler, worker, stale-job release",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Concurrent agents (5 parallel) without double processing",
+     "status": "tested",
+     "hours": 2,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "name": "Data Management",
+   "tasks": [
+    {
+     "title": "Search, filter, sort, pagination, bulk actions, record details",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "name": "CSV / Excel / JSON Export",
+   "tasks": [
+    {
+     "title": "Exports, background queue, expiring secure downloads, history",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "name": "Dashboard Analytics",
+   "tasks": [
+    {
+     "title": "Stat cards and 6 charts from live data",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "Playwright + tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "name": "GitHub Auto Update",
+   "tasks": [
+    {
+     "title": "Signed releases, verification, backup, migrations, health check",
+     "status": "tested",
+     "hours": 8,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Automatic rollback & update history",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Live GitHub release round-trip",
+     "status": "blocked",
+     "hours": 1,
+     "evidence": "Needs a published signed release and AKDH_RELEASE_KEY secret in the repository",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "name": "One-Click Installer",
+   "tasks": [
+    {
+     "title": "Browser installer wizard (6 steps) + headless installer, permanent lock",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "HTTP wizard run on empty DB (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "name": "Security Testing",
+   "tasks": [
+    {
+     "title": "SQLi, XSS, CSRF, unauthorized access, escalation, token leakage, replay",
+     "status": "tested",
+     "hours": 4,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "name": "Performance Testing",
+   "tasks": [
+    {
+     "title": "10k mock records, 2k-record jobs, 5 concurrent agents, pagination timing",
+     "status": "tested",
+     "hours": 3,
+     "evidence": "tests/run.php 70/70 (2026-11-30)",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "name": "Production Deployment",
+   "tasks": [
+    {
+     "title": "Deployment guide, .htaccess, cron/systemd, CI workflows",
+     "status": "done",
+     "hours": 3,
+     "evidence": "Documented; not executed against production",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Deploy to datahub.akdwk.in",
+     "status": "blocked",
+     "hours": 2,
+     "evidence": "No hosting/SSH credentials available to this environment",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "name": "Google Places API Future Integration",
+   "tasks": [
+    {
+     "title": "GooglePlacesProvider implementation (Places API New, Text Search)",
+     "status": "done",
+     "hours": 3,
+     "evidence": "Implemented; not exercised: no API key (by design in Testing Mode)",
+     "completed": "2026-11-30 00:00:00"
+    },
+    {
+     "title": "Live-mode verification with real key",
+     "status": "blocked",
+     "hours": 2,
+     "evidence": "Requires a Google Places API key",
+     "completed": "2026-11-30 00:00:00"
+    }
+   ]
+  }
+ ]
+}

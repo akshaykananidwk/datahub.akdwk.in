@@ -1,0 +1,19 @@
+# protected / environment-specific
+web/config/config.php
+.env
+web/storage/*
+!web/storage/.htaccess
+!web/storage/*/
+web/storage/*/*
+!web/storage/*/.gitkeep
+web/dist/
+web/tests/results.json
+*.key
+*.pem
+# python / desktop
+__pycache__/
+*.pyc
+.pytest_cache/
+desktop/dist/
+desktop/build/work/
+desktop/akdatahub_agent/_embedded_key.py

@@ -1,0 +1,1 @@
+<div class="empty-state"><i class="bi bi-<?= e($icon ?? 'inbox') ?>"></i><div class="fw-semibold text-body"><?= e($title ?? 'Nothing here yet') ?></div><div class="small"><?= e($text ?? '') ?></div><?php if (!empty($action)): ?><a class="btn btn-primary btn-sm mt-3" href="<?= url($action[0]) ?>"><?= e($action[1]) ?></a><?php endif; ?></div>

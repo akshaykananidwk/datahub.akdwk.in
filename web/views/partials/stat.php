@@ -1,0 +1,1 @@
+<div class="card stat-card"><div class="stat-icon tone-<?= e($tone) ?>"><i class="bi bi-<?= e($icon) ?>"></i></div><div><div class="stat-value" <?= isset($key) ? 'data-card="' . e($key) . '"' : '' ?>><?= is_numeric($value) ? number_format((float)$value) : e($value) ?></div><div class="stat-label"><?= e($label) ?></div></div></div>

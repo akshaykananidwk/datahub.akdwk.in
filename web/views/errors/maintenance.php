@@ -1,0 +1,1 @@
+<div class="d-grid" style="min-height:100vh;place-items:center"><div class="text-center p-4"><div class="spinner-border text-primary mb-3" role="status"></div><h1 class="h3 fw-bold">AK DataHub is updating</h1><p class="text-muted">We're applying an update. This usually takes less than a minute. Please refresh shortly.</p></div></div>

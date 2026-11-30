@@ -1,0 +1,38 @@
+name: Web platform CI
+on:
+  push:
+    paths: ['web/**', '.github/workflows/web-ci.yml']
+  pull_request:
+    paths: ['web/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, sodium, curl, zip, fileinfo, intl
+          coverage: none
+      - name: Lint
+        run: find web -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Test suite (unit, service, HTTP security, agent protocol, update/rollback, performance)
+        working-directory: web
+        env:
+          AKDH_TEST_DB: akdh_test
+          AKDH_TEST_DB_USER: root
+          AKDH_TEST_DB_PASS: root
+        run: php tests/run.php
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-test-results
+          path: web/tests/results.json

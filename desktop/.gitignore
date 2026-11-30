@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/work/
+*.spec.bak
+# generated at build time from the release signing key
+akdatahub_agent/_embedded_key.py
+# never commit private keys
+*.pem
+*.key
+release_signing_key*

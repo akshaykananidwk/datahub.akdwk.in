@@ -1,0 +1,29 @@
+name: Web release (signed)
+# Tag `web-vX.Y.Z` → builds akdatahub-web-X.Y.Z.zip, SHA256SUMS and SHA256SUMS.sig and
+# publishes them as GitHub release assets consumed by the in-app Update Manager.
+on:
+  push:
+    tags: ['web-v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: sodium, zip
+      - name: Check VERSION matches tag
+        run: test "web-v$(cat web/VERSION | tr -d '[:space:]')" = "${GITHUB_REF_NAME}"
+      - name: Build & sign
+        env:
+          AKDH_RELEASE_KEY: ${{ secrets.AKDH_RELEASE_KEY }}
+        run: |
+          test -n "$AKDH_RELEASE_KEY" || { echo "::error::Set the AKDH_RELEASE_KEY secret (php web/bin/make-release.php --keygen)"; exit 1; }
+          php web/bin/make-release.php --out=dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/akdatahub-web-*.zip dist/SHA256SUMS dist/SHA256SUMS.sig --title "AK DataHub Web $GITHUB_REF_NAME" --generate-notes

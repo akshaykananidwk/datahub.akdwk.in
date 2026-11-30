@@ -1,0 +1,2 @@
+<div class="row g-3"><div class="col-lg-3"><div class="card"><div class="list-group list-group-flush"><?php foreach ($pages as $k => $v): ?><a class="list-group-item list-group-item-action <?= $k === $page ? 'active' : '' ?>" href="<?= url($k === 'index' ? '/docs' : '/docs/' . $k) ?>"><?= e($v) ?></a><?php endforeach; ?></div></div></div>
+<div class="col-lg-9"><div class="card"><div class="card-body docs-body"><?= $html ?></div></div></div></div>
