@@ -129,6 +129,11 @@ def run_health(no_browser: bool = False, allow_root: bool = False) -> dict[str, 
     checks["python"] = {"ok": sys.version_info >= (3, 12), "version": telemetry.python_version(), "executable": sys.executable}
     pw = telemetry.playwright_version()
     checks["playwright"] = {"ok": pw is not None, "version": pw}
+    if pw is not None:
+        drv = telemetry.playwright_driver_check()
+        checks["playwright"].update(drv)
+        if not drv.get("driver_ok", True):
+            checks["playwright"]["ok"] = False
     checks["credentials"] = {"ok": creds is not None, "device_id": creds.device_id if creds else None}
     if creds is not None:
         try:
@@ -169,6 +174,9 @@ def run_health(no_browser: bool = False, allow_root: bool = False) -> dict[str, 
     if isinstance(status, dict):
         age = time.time() - float(status.get("updated_at") or 0)
         checks["worker"] = {"ok": True, "status": status.get("worker_status"), "updated_seconds_ago": int(age)}
+    if checks["playwright"].get("ok") is False and checks.get("browser_launch", {}).get("ok") is False:
+        # the browser cannot launch because the driver cannot: report the real cause
+        checks["browser_launch"]["error"] = "Playwright driver cannot start: " + str(checks["playwright"].get("driver_error"))
     required = ("chrome", "python", "playwright", "browser_launch")
     ok = all(checks[k].get("ok") is not False for k in required)
     return {

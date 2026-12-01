@@ -80,7 +80,8 @@ info "Init system: $INIT, architecture: $ARCH"
 # -------------------------------------------------------------- apt packages
 info "Installing system packages"
 apt-get update -qq
-PKGS=(ca-certificates curl gnupg unzip python3 python3-venv procps fonts-liberation)
+# libatomic1: required by the node runtime bundled with Playwright (absent on minimal cloud images)
+PKGS=(ca-certificates curl gnupg unzip python3 python3-venv procps fonts-liberation libatomic1)
 [ "$HEADED" -eq 1 ] && PKGS+=(xvfb)
 [ "$INIT" = supervisor ] && PKGS+=(supervisor cron)
 apt-get install -y -qq --no-install-recommends "${PKGS[@]}" >/dev/null
@@ -168,6 +169,13 @@ fi
 info "Installing pinned Python requirements"
 "$AKDH_PY" -m pip install -q --disable-pip-version-check --upgrade pip >/dev/null
 "$AKDH_PY" -m pip install -q --disable-pip-version-check -r "$SRC_DIR/requirements.txt"
+# Playwright drives Chrome through its bundled node runtime: make sure it can start on this host
+PW_NODE="$("$AKDH_PY" -c 'from playwright._impl._driver import compute_driver_executable as c; print(c()[0])')"
+if ! PW_OUT="$("$PW_NODE" --version 2>&1)"; then
+  MISSING="$(ldd "$PW_NODE" 2>/dev/null | awk '/not found/ {print $1}' | tr '\n' ' ')"
+  die "Playwright's driver cannot start: ${PW_OUT:0:200}${MISSING:+ (missing libraries: $MISSING)}"
+fi
+info "Playwright driver OK (node $PW_OUT)"
 
 # ------------------------------------------------------------------ package
 info "Installing worker package to $AKDH_APP_DIR/app"

@@ -184,3 +184,23 @@ def vps_info(*, internet_ok: bool | None, chrome: str | None, browser_status: st
 
 # prime psutil's cpu_percent so the first heartbeat is meaningful
 psutil.cpu_percent(interval=None)
+
+
+def playwright_driver_check(timeout: float = 15.0) -> dict[str, Any]:
+    """Run Playwright's bundled node runtime once (it fails when e.g. libatomic1 is missing)."""
+    import subprocess
+
+    try:
+        from playwright._impl._driver import compute_driver_executable
+
+        node = str(compute_driver_executable()[0])
+        out = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001 - report, never crash a health check
+        return {"driver_ok": False, "driver_error": str(exc)[:300]}
+    if out.returncode == 0:
+        return {"driver_ok": True, "node": out.stdout.strip()[:40]}
+    err = (out.stderr or out.stdout or f"exit {out.returncode}").strip().splitlines()
+    msg = err[-1] if err else f"exit {out.returncode}"
+    if "libatomic" in msg:
+        msg += " (fix: apt-get install -y libatomic1)"
+    return {"driver_ok": False, "driver_error": msg[:300]}
